@@ -1,0 +1,22 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: nutricart-backend:local
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./.env
+
+  frontend:
+    build:
+      context: ../nutricart-frontend
+      dockerfile: Dockerfile
+    image: nutricart-frontend:local
+    restart: unless-stopped
+    ports:
+      - "5173:3000"
+    depends_on:
+      - backend
