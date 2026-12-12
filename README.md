@@ -27,7 +27,7 @@ The Dockerfile builds the backend independently. To run both repositories with C
 
 ## CI and container publishing
 
-The backend workflow runs `npm ci`, tests against a MongoDB service, and builds the Docker image. On pushes to `main`, it publishes SHA-tagged and `latest` images to GitHub Container Registry using the built-in `GITHUB_TOKEN` permission; no custom registry credential is required. Set the package visibility/access in GitHub as desired.
+The backend workflow runs `npm ci`, tests against a MongoDB service, and builds the Docker image. On pushes to `main` and manual workflow runs on `main`, it publishes SHA-tagged and `latest` images to GitHub Container Registry using the built-in `GITHUB_TOKEN` permission; no custom registry credential is required. Set the package visibility/access in GitHub as desired.
 
 The workflow publishes an image but does not deploy it to a hosting provider. Configure the chosen Docker host to pull `ghcr.io/santhoshpaul082000-dotcom/nutricart-backend` and provide the runtime variables listed above. Provider-specific deployment credentials are not configured by this repository.
 

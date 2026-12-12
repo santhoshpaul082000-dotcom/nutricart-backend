@@ -46,7 +46,7 @@ jobs:
         run: docker build -t nutricart-backend:ci .
 
   publish-container:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: validate
     runs-on: ubuntu-latest
     permissions:
