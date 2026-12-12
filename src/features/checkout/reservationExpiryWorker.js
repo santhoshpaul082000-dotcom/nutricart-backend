@@ -1,14 +1,18 @@
 export function startReservationExpiryWorker(checkoutService, { intervalMs = 30_000, onError = () => {} } = {}) {
-    let running = false;
-    const poll = async () => {
-        if (running) return;
-        running = true;
-        try { await checkoutService.expireDueReservations(); }
-        catch (error) { onError(error); }
-        finally { running = false; }
+    let activePoll;
+    const poll = () => {
+        if (activePoll) return activePoll;
+        activePoll = Promise.resolve()
+            .then(() => checkoutService.expireDueReservations())
+            .catch((error) => { onError(error); })
+            .finally(() => { activePoll = undefined; });
+        return activePoll;
     };
     void poll();
-    const timer = setInterval(poll, intervalMs);
+    const timer = setInterval(() => { void poll(); }, intervalMs);
     timer.unref?.();
-    return () => clearInterval(timer);
+    return async () => {
+        clearInterval(timer);
+        await activePoll;
+    };
 }

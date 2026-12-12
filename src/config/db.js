@@ -26,7 +26,12 @@ export async function connectDB() {
         }
         return db;
     } catch (error) {
-        console.error("MongoDB connection error:", error);
+        console.error(JSON.stringify({
+            level: "error",
+            message: "MongoDB connection failed",
+            errorName: error?.name,
+            errorCode: error?.code
+        }));
         throw error;
     }
 }
@@ -35,7 +40,12 @@ export async function connectMarketplaceDB() {
     try {
         return await databaseAccess.connectMarketplaceDB();
     } catch (error) {
-        console.error("Marketplace MongoDB connection error:", error);
+        console.error(JSON.stringify({
+            level: "error",
+            message: "Marketplace MongoDB connection failed",
+            errorName: error?.name,
+            errorCode: error?.code
+        }));
         throw error;
     }
 }

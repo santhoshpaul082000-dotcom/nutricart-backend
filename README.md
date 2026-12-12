@@ -21,15 +21,25 @@ The Dockerfile builds the backend independently. To run both repositories with C
 ## Runtime configuration and security
 
 - Set `CORS_ORIGIN` to the exact deployed frontend origin, including scheme and host. The backend uses exact-origin CORS and same-origin checks; do not configure `*` with credentials.
-- Production must use HTTPS. The Docker image sets `NODE_ENV=production`, which enables Secure cookies. `SameSite=Lax` is appropriate when frontend and API are same-site HTTPS subdomains. Avoid unrelated frontend/API sites because browser third-party-cookie restrictions can break session cookies.
+- Production must use HTTPS. `SameSite=Lax` is appropriate when frontend and API are same-site HTTPS subdomains. Set `AUTH_COOKIE_DOMAIN` to their shared parent domain (for example, `.example.com`) so the frontend can read the CSRF cookie; leave it unset for local development. Avoid unrelated frontend/API sites because browser third-party-cookie restrictions can break session cookies.
 - Vercel builds the frontend separately. Set its public `VITE_API_BASE_URL` to this backend's HTTPS URL; do not place secrets in frontend variables.
 - `MONGO_URI`, `AUTH_JWT_SECRET`, `GOOGLE_API_KEY`, and any configured payment/storage provider credentials belong in the backend hosting platform's secret manager.
 
-## CI and container publishing
+## Vercel container deployment
 
-The backend workflow runs `npm ci`, tests against a MongoDB service, and builds the Docker image. On pushes to `main` and manual workflow runs on `main`, it publishes SHA-tagged and `latest` images to GitHub Container Registry using the built-in `GITHUB_TOKEN` permission; no custom registry credential is required. Set the package visibility/access in GitHub as desired.
+`Dockerfile.vercel` is separate from the local `Dockerfile` and is selected by Vercel's Dockerfile-based Container Runtime. The existing Compose setup continues using the original Dockerfile and starts the reservation worker in the API process by default. In Vercel, set `RUN_RESERVATION_EXPIRY_WORKER=false` for the HTTP container; the `reservation-expiry` Daemon in [`vercel.json`](vercel.json) runs the existing expiry service separately.
 
-The workflow publishes an image but does not deploy it to a hosting provider. Configure the chosen Docker host to pull `ghcr.io/santhoshpaul082000-dotcom/nutricart-backend` and provide the runtime variables listed above. Provider-specific deployment credentials are not configured by this repository.
+Configure the backend Vercel project with this repository as its root and set `PORT=8000`, `CORS_ORIGIN`, `MONGO_URI`, `GOOGLE_API_KEY`, `LLM_MODEL`, `EMBEDDING_MODEL`, and `AUTH_JWT_SECRET` in Project Settings. For browser authentication across frontend/API subdomains, set `AUTH_COOKIE_DOMAIN` to the shared parent domain. Add Razorpay variables only when payments are enabled. Use a Vercel-supported region near MongoDB Atlas; `iad1` in the daemon config is a valid default and should be changed if another region is closer to the database.
+
+The backend and frontend workflows run tests/build checks and validate their Docker images on `dev`, `main`, and pull requests. Only a successful push to `main` runs the Vercel production deployment. In each repository's GitHub `production` environment, configure `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`. Configure the frontend Vercel project separately with `VITE_API_BASE_URL` and its own Vercel project ID. Disable or gate automatic Vercel Git deployments if the Actions workflow is intended to be the production validation gate.
+
+Vercel's Container Runtime and Daemons are currently Beta features. The Daemon has one configured instance and is production-only; Vercel can replace it during deployments, so the existing expiry operation must remain idempotent and safe to retry. The workflow deploys source with the Vercel CLI, which builds the container on Vercel after the local Docker validation succeeds.
+
+Official docs: [Dockerfile on Vercel](https://vercel.com/blog/dockerfile-on-vercel), [Docker guide](https://vercel.com/kb/guide/docker), [Daemon configuration](https://vercel.com/docs/daemons/config-reference), and [Vercel CLI deploy](https://vercel.com/docs/cli/deploy).
+
+## CI
+
+The backend workflow runs `npm ci`, tests against a MongoDB service, and builds both the local and Vercel-specific Docker images. It does not publish to Docker Hub or GHCR; Vercel builds from source.
 
 ## Architecture documentation
 

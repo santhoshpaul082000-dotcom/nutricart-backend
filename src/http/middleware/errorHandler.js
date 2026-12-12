@@ -16,6 +16,8 @@ export function errorHandler(error, req, res, next) {
         console.error(JSON.stringify({
             level: "error",
             message: "Unhandled request error",
+            errorName: error?.name,
+            errorCode: error?.code,
             requestId: req.requestId
         }));
     }

@@ -37,23 +37,43 @@ const app = createApp({
     config,
     getMarketplaceDb: connectMarketplaceDB
 });
-const server = app.listen(config.port, () => {
-    console.log(JSON.stringify({ level: "info", message: `RAG API running on http://localhost:${config.port}` }));
+const server = app.listen(config.port, "0.0.0.0", () => {
+    console.log(JSON.stringify({ level: "info", message: `RAG API listening on port ${config.port}` }));
 });
-const stopReservationExpiry = app.locals.checkoutService
+const stopReservationExpiry = app.locals.checkoutService && process.env.RUN_RESERVATION_EXPIRY_WORKER !== "false"
     ? startReservationExpiryWorker(app.locals.checkoutService, {
-        onError: () => console.error(JSON.stringify({ level: "error", message: "Reservation expiry worker failed" }))
+        onError: (error) => console.error(JSON.stringify({
+            level: "error",
+            message: "Reservation expiry worker failed",
+            errorName: error?.name,
+            errorCode: error?.code
+        }))
     })
-    : () => {};
+    : async () => {};
+let shuttingDown = false;
 
 async function shutdown(signal) {
+    if (shuttingDown) return;
+    shuttingDown = true;
     console.log(JSON.stringify({ level: "info", message: `Received ${signal}, shutting down...` }));
-    stopReservationExpiry();
-    server.close(async () => {
+
+    const serverClosed = new Promise((resolve, reject) => {
+        server.close((error) => error ? reject(error) : resolve());
+    });
+    try {
+        await Promise.all([stopReservationExpiry(), serverClosed]);
         await closeDB();
         process.exit(0);
-    });
+    } catch (error) {
+        console.error(JSON.stringify({
+            level: "error",
+            message: "API shutdown failed",
+            errorName: error?.name,
+            errorCode: error?.code
+        }));
+        process.exit(1);
+    }
 }
 
-process.on("SIGINT", () => shutdown("SIGINT"));
-process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => { void shutdown("SIGINT"); });
+process.on("SIGTERM", () => { void shutdown("SIGTERM"); });

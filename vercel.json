@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "daemons": {
+    "reservation-expiry": {
+      "root": ".",
+      "entrypoint": "Dockerfile.vercel",
+      "command": ["node", "src/reservationExpiryWorkerMain.js"],
+      "instances": {
+        "iad1": 1
+      },
+      "terminationGracePeriodSeconds": 30
+    }
+  }
+}

@@ -9,6 +9,13 @@ export async function healthCheck(req, res) {
             message: "RAG API is running!"
         });
     } catch (error) {
+        console.error(JSON.stringify({
+            level: "error",
+            message: "Health check database ping failed",
+            errorName: error?.name,
+            errorCode: error?.code,
+            requestId: req.requestId
+        }));
         return res.status(503).json({
             status: "error",
             message: "Database unavailable"
@@ -54,7 +61,8 @@ export function createAskQuestionController({
             console.error(JSON.stringify({
                 level: "error",
                 message: "RAG API Error",
-                error: error.message
+                errorName: error?.name,
+                errorCode: error?.code
             }));
 
             return res.status(500).json({

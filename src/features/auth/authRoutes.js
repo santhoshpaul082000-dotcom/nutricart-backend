@@ -9,12 +9,13 @@ function asyncRoute(handler) {
     return (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
 }
 
-function cookieOptions(config, path = "/") {
+function cookieOptions(config, path = "/", httpOnly = true) {
     return {
-        httpOnly: true,
+        httpOnly,
         secure: Boolean(config.cookieSecure),
         sameSite: config.cookieSameSite || "lax",
-        path
+        path,
+        ...(config.cookieDomain ? { domain: config.cookieDomain } : {})
     };
 }
 
@@ -28,24 +29,14 @@ function setSessionCookies(res, tokens, config, { includeCsrf = false } = {}) {
         maxAge: Math.max(0, tokens.refreshExpiresAt.getTime() - Date.now())
     });
     if (includeCsrf) {
-        res.cookie(CSRF_COOKIE, randomBytes(32).toString("base64url"), {
-            httpOnly: false,
-            secure: Boolean(config.cookieSecure),
-            sameSite: config.cookieSameSite || "lax",
-            path: "/"
-        });
+        res.cookie(CSRF_COOKIE, randomBytes(32).toString("base64url"), cookieOptions(config, "/", false));
     }
 }
 
 function clearSessionCookies(res, config) {
     res.clearCookie(ACCESS_COOKIE, cookieOptions(config));
     res.clearCookie(REFRESH_COOKIE, cookieOptions(config, "/api/auth"));
-    res.clearCookie(CSRF_COOKIE, {
-        httpOnly: false,
-        secure: Boolean(config.cookieSecure),
-        sameSite: config.cookieSameSite || "lax",
-        path: "/"
-    });
+    res.clearCookie(CSRF_COOKIE, cookieOptions(config, "/", false));
 }
 
 function requestUserAgent(req) {

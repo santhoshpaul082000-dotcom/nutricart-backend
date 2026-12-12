@@ -6,6 +6,7 @@ export function loadAppConfig(env = process.env) {
     const authRefreshTokenDays = Number(env.AUTH_REFRESH_TOKEN_DAYS || 30);
     const authRateLimitMax = Number(env.AUTH_RATE_LIMIT_MAX || 10);
     const authCookieSameSite = (env.AUTH_COOKIE_SAME_SITE || "lax").toLowerCase();
+    const authCookieDomain = env.AUTH_COOKIE_DOMAIN?.trim() || undefined;
     const authJwtSecret = env.AUTH_JWT_SECRET || "";
 
     if (!Number.isInteger(port) || port < 1 || port > 65535) {
@@ -55,7 +56,8 @@ export function loadAppConfig(env = process.env) {
             refreshTokenDays: authRefreshTokenDays,
             rateLimitMax: authRateLimitMax,
             cookieSecure: authCookieSecure,
-            cookieSameSite: authCookieSameSite
+            cookieSameSite: authCookieSameSite,
+            cookieDomain: authCookieDomain
         }
     };
 }

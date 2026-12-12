@@ -14,6 +14,7 @@ const authConfig = {
     refreshTokenDays: 30,
     cookieSecure: false,
     cookieSameSite: "lax",
+    cookieDomain: "example.com",
     rateLimitMax: 100
 };
 const allowedOrigin = "http://localhost:5173";
@@ -183,6 +184,7 @@ test("logs in, validates the signed access token, and returns the current user",
     assert.ok(setCookies.find((cookie) => cookie.startsWith(`${ACCESS_COOKIE}=`)).includes("HttpOnly"));
     assert.ok(setCookies.find((cookie) => cookie.startsWith(`${REFRESH_COOKIE}=`)).includes("HttpOnly"));
     assert.ok(!setCookies.find((cookie) => cookie.startsWith(`${CSRF_COOKIE}=`)).includes("HttpOnly"));
+    assert.ok(setCookies.every((cookie) => cookie.includes("Domain=example.com")));
 
     const me = await request("/api/auth/me", { cookies });
     assert.equal(me.status, 200);
