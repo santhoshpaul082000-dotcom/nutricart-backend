@@ -13,7 +13,7 @@ const authConfig = {
     accessTokenMinutes: 10,
     refreshTokenDays: 30,
     cookieSecure: true,
-    cookieSameSite: "lax",
+    cookieSameSite: "none",
     rateLimitMax: 100
 };
 const allowedOrigin = "http://localhost:5173";
@@ -185,7 +185,10 @@ test("logs in, sets auth cookies, and authenticates both /me and the buyer cart"
     assert.ok(!setCookies.find((cookie) => cookie.startsWith(`${CSRF_COOKIE}=`)).includes("HttpOnly"));
     assert.ok(setCookies.every((cookie) => !/;\s*Domain=/i.test(cookie)));
     assert.ok(setCookies.every((cookie) => /;\s*Secure/i.test(cookie)));
-    assert.ok(setCookies.every((cookie) => /;\s*SameSite=Lax/i.test(cookie)));
+    assert.ok(setCookies.every((cookie) => /;\s*SameSite=None/i.test(cookie)));
+    assert.match(setCookies.find((cookie) => cookie.startsWith(`${ACCESS_COOKIE}=`)), /;\s*Path=\//i);
+    assert.match(setCookies.find((cookie) => cookie.startsWith(`${REFRESH_COOKIE}=`)), /;\s*Path=\/api\/auth/i);
+    assert.match(setCookies.find((cookie) => cookie.startsWith(`${CSRF_COOKIE}=`)), /;\s*Path=\//i);
 
     const me = await request("/api/auth/me", { cookies });
     assert.equal(me.status, 200);
@@ -219,6 +222,11 @@ test("rotates refresh tokens and detects stale-token reuse", async () => {
     assert.deepEqual(concurrentAttempts.map((response) => response.status).sort(), [200, 409]);
     const refreshResponse = concurrentAttempts.find((response) => response.status === 200);
     assert.equal(refreshResponse.status, 200);
+    const refreshedSetCookies = refreshResponse.headers.getSetCookie();
+    assert.ok(refreshedSetCookies.every((cookie) => /;\s*Secure/i.test(cookie)));
+    assert.ok(refreshedSetCookies.every((cookie) => /;\s*SameSite=None/i.test(cookie)));
+    assert.ok(refreshedSetCookies.every((cookie) => !/;\s*Domain=/i.test(cookie)));
+    assert.ok(refreshedSetCookies.filter((cookie) => cookie.startsWith(`${ACCESS_COOKIE}=`) || cookie.startsWith(`${REFRESH_COOKIE}=`)).every((cookie) => /;\s*HttpOnly/i.test(cookie)));
     const rotatedCookies = { ...initialCookies, ...cookiesFrom(refreshResponse) };
     assert.notEqual(rotatedCookies[REFRESH_COOKIE], initialCookies[REFRESH_COOKIE]);
 
@@ -252,6 +260,9 @@ test("logout revokes the current session and logout-all invalidates the active s
         method: "POST", body: {}, cookies, csrf: cookies[CSRF_COOKIE]
     });
     assert.equal(logout.status, 204);
+    const clearedCookies = logout.headers.getSetCookie();
+    assert.equal(clearedCookies.length, 3);
+    assert.ok(clearedCookies.every((cookie) => /;\s*Secure/i.test(cookie) && /;\s*SameSite=None/i.test(cookie) && !/;\s*Domain=/i.test(cookie)));
     assert.equal((await request("/api/auth/me", { cookies })).status, 401);
     assert.equal((await request("/api/auth/refresh", {
         method: "POST", body: {}, cookies, csrf: cookies[CSRF_COOKIE]

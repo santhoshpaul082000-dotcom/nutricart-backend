@@ -23,8 +23,8 @@ test("validates authentication token and cookie configuration", () => {
     assert.equal(loadAppConfig({ AUTH_COOKIE_SAME_SITE: "none", AUTH_COOKIE_SECURE: "true" }).auth.cookieSecure, true);
 });
 
-test("production cookies are secure and use SameSite=Lax", () => {
-    const config = loadAppConfig({ NODE_ENV: "production", AUTH_COOKIE_SAME_SITE: "strict" });
+test("production cookies are secure and force SameSite=None", () => {
+    const config = loadAppConfig({ NODE_ENV: "production", AUTH_COOKIE_SECURE: "false", AUTH_COOKIE_SAME_SITE: "lax" });
     assert.equal(config.auth.cookieSecure, true);
-    assert.equal(config.auth.cookieSameSite, "lax");
+    assert.equal(config.auth.cookieSameSite, "none");
 });

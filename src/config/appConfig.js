@@ -55,7 +55,7 @@ export function loadAppConfig(env = process.env) {
             refreshTokenDays: authRefreshTokenDays,
             rateLimitMax: authRateLimitMax,
             cookieSecure: authCookieSecure,
-            cookieSameSite: env.NODE_ENV === "production" ? "lax" : authCookieSameSite
+            cookieSameSite: env.NODE_ENV === "production" ? "none" : authCookieSameSite
         }
     };
 }
