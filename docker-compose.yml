@@ -14,6 +14,8 @@ services:
     build:
       context: ../nutricart-frontend
       dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:8000
     image: nutricart-frontend:local
     restart: unless-stopped
     ports:

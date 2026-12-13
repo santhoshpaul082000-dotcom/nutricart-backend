@@ -14,12 +14,17 @@ test("rejects invalid reservation and rate-limit configuration", () => {
 
 test("validates authentication token and cookie configuration", () => {
     const secret = "a-secure-authentication-secret-that-is-long-enough";
-    const config = loadAppConfig({ AUTH_JWT_SECRET: secret, AUTH_COOKIE_DOMAIN: ".example.com" });
+    const config = loadAppConfig({ AUTH_JWT_SECRET: secret, CORS_ORIGIN: "https://shop.vercel.app, https://preview.vercel.app" });
     assert.equal(config.auth.jwtSecret, secret);
-    assert.equal(config.auth.cookieDomain, ".example.com");
+    assert.deepEqual(config.corsOrigin, ["https://shop.vercel.app", "https://preview.vercel.app"]);
     assert.equal(config.auth.accessTokenMinutes, 10);
-    assert.equal(loadAppConfig({}).auth.cookieDomain, undefined);
     assert.throws(() => loadAppConfig({ AUTH_JWT_SECRET: "short" }), /at least 32 bytes/);
     assert.throws(() => loadAppConfig({ AUTH_COOKIE_SAME_SITE: "none" }), /requires AUTH_COOKIE_SECURE/);
     assert.equal(loadAppConfig({ AUTH_COOKIE_SAME_SITE: "none", AUTH_COOKIE_SECURE: "true" }).auth.cookieSecure, true);
+});
+
+test("production cookies are secure and use SameSite=Lax", () => {
+    const config = loadAppConfig({ NODE_ENV: "production", AUTH_COOKIE_SAME_SITE: "strict" });
+    assert.equal(config.auth.cookieSecure, true);
+    assert.equal(config.auth.cookieSameSite, "lax");
 });
