@@ -16,6 +16,7 @@ function cookieOptions(config, path = "/", httpOnly = true) {
         sameSite: config.cookieSameSite || "lax",
         path
     };
+    
 }
 
 function setSessionCookies(res, tokens, config, { includeCsrf = false } = {}) {
