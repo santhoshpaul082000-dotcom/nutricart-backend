@@ -14,8 +14,7 @@ function cookieOptions(config, path = "/", httpOnly = true) {
         httpOnly,
         secure: Boolean(config.cookieSecure),
         sameSite: config.cookieSameSite || "lax",
-        path,
-        ...(config.cookieDomain ? { domain: config.cookieDomain } : {})
+        path
     };
 }
 

@@ -1,8 +1,9 @@
 export function createCorsMiddleware(allowedOrigin) {
+    const allowedOrigins = (Array.isArray(allowedOrigin) ? allowedOrigin : [allowedOrigin]).filter(Boolean);
     return (req, res, next) => {
         const requestOrigin = req.get("Origin");
-        if (requestOrigin && requestOrigin === allowedOrigin) {
-            res.setHeader("Access-Control-Allow-Origin", allowedOrigin);
+        if (requestOrigin && allowedOrigins.includes(requestOrigin)) {
+            res.setHeader("Access-Control-Allow-Origin", requestOrigin);
             res.setHeader("Access-Control-Allow-Credentials", "true");
             res.setHeader("Vary", "Origin");
         }

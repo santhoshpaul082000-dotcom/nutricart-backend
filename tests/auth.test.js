@@ -12,9 +12,8 @@ const authConfig = {
     audience: "nutricart-test-client",
     accessTokenMinutes: 10,
     refreshTokenDays: 30,
-    cookieSecure: false,
+    cookieSecure: true,
     cookieSameSite: "lax",
-    cookieDomain: "example.com",
     rateLimitMax: 100
 };
 const allowedOrigin = "http://localhost:5173";
@@ -184,7 +183,9 @@ test("logs in, validates the signed access token, and returns the current user",
     assert.ok(setCookies.find((cookie) => cookie.startsWith(`${ACCESS_COOKIE}=`)).includes("HttpOnly"));
     assert.ok(setCookies.find((cookie) => cookie.startsWith(`${REFRESH_COOKIE}=`)).includes("HttpOnly"));
     assert.ok(!setCookies.find((cookie) => cookie.startsWith(`${CSRF_COOKIE}=`)).includes("HttpOnly"));
-    assert.ok(setCookies.every((cookie) => cookie.includes("Domain=example.com")));
+    assert.ok(setCookies.every((cookie) => !/;\s*Domain=/i.test(cookie)));
+    assert.ok(setCookies.every((cookie) => /;\s*Secure/i.test(cookie)));
+    assert.ok(setCookies.every((cookie) => /;\s*SameSite=Lax/i.test(cookie)));
 
     const me = await request("/api/auth/me", { cookies });
     assert.equal(me.status, 200);
@@ -232,6 +233,9 @@ test("requires CSRF and the configured origin for cookie-authenticated mutations
     const response = await login("buyer@example.com");
     const cookies = cookiesFrom(response);
     assert.equal((await request("/api/auth/logout", { method: "POST", body: {}, cookies })).status, 403);
+    assert.equal((await request("/api/auth/logout", {
+        method: "POST", body: {}, cookies, csrf: "mismatched-token"
+    })).status, 403);
     assert.equal((await request("/api/auth/logout", {
         method: "POST", body: {}, cookies, csrf: cookies[CSRF_COOKIE], origin: "https://attacker.example"
     })).status, 403);

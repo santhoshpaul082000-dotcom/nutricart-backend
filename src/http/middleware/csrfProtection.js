@@ -3,8 +3,9 @@ import { CSRF_COOKIE } from "../../features/auth/authTokens.js";
 import { readCookies } from "./authentication.js";
 
 export function createSameOriginMiddleware(allowedOrigin) {
+    const allowedOrigins = (Array.isArray(allowedOrigin) ? allowedOrigin : [allowedOrigin]).filter(Boolean);
     return (req, res, next) => {
-        if (req.get("Origin") !== allowedOrigin) {
+        if (!allowedOrigins.includes(req.get("Origin"))) {
             return res.status(403).json({ type: "about:blank", title: "Forbidden", status: 403, detail: "Request origin is not allowed." });
         }
         next();

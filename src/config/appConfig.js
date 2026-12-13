@@ -6,7 +6,6 @@ export function loadAppConfig(env = process.env) {
     const authRefreshTokenDays = Number(env.AUTH_REFRESH_TOKEN_DAYS || 30);
     const authRateLimitMax = Number(env.AUTH_RATE_LIMIT_MAX || 10);
     const authCookieSameSite = (env.AUTH_COOKIE_SAME_SITE || "lax").toLowerCase();
-    const authCookieDomain = env.AUTH_COOKIE_DOMAIN?.trim() || undefined;
     const authJwtSecret = env.AUTH_JWT_SECRET || "";
 
     if (!Number.isInteger(port) || port < 1 || port > 65535) {
@@ -33,14 +32,14 @@ export function loadAppConfig(env = process.env) {
     if (authJwtSecret && Buffer.byteLength(authJwtSecret) < 32) {
         throw new Error("AUTH_JWT_SECRET must be at least 32 bytes");
     }
-    const authCookieSecure = env.AUTH_COOKIE_SECURE === "true" || env.NODE_ENV === "production";
+    const authCookieSecure = env.NODE_ENV === "production" || env.AUTH_COOKIE_SECURE === "true";
     if (authCookieSameSite === "none" && !authCookieSecure) {
         throw new Error("AUTH_COOKIE_SAME_SITE=None requires AUTH_COOKIE_SECURE=true");
     }
 
     return {
         port,
-        corsOrigin: env.CORS_ORIGIN || "http://localhost:5173",
+        corsOrigin: (env.CORS_ORIGIN || "http://localhost:5173").split(",").map((origin) => origin.trim()).filter(Boolean),
         rateLimitMax,
         inventoryReservationMinutes,
         razorpay: {
@@ -56,8 +55,7 @@ export function loadAppConfig(env = process.env) {
             refreshTokenDays: authRefreshTokenDays,
             rateLimitMax: authRateLimitMax,
             cookieSecure: authCookieSecure,
-            cookieSameSite: authCookieSameSite,
-            cookieDomain: authCookieDomain
+            cookieSameSite: env.NODE_ENV === "production" ? "lax" : authCookieSameSite
         }
     };
 }
