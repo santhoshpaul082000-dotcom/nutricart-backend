@@ -16,6 +16,7 @@ services:
       dockerfile: Dockerfile
       args:
         VITE_API_BASE_URL: http://localhost:8000
+        VITE_ALLOW_LOOPBACK_API_BASE_URL: "true"
     image: nutricart-frontend:local
     restart: unless-stopped
     ports:

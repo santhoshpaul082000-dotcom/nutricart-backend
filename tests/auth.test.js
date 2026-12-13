@@ -172,7 +172,7 @@ test("rejects invalid credentials without revealing whether the account exists",
     assert.deepEqual(await unknown.json(), await wrongPassword.json());
 });
 
-test("logs in, validates the signed access token, and returns the current user", async () => {
+test("logs in, sets auth cookies, and authenticates both /me and the buyer cart", async () => {
     const response = await login("buyer@example.com");
     assert.equal(response.status, 200);
     const cookies = cookiesFrom(response);
@@ -190,6 +190,10 @@ test("logs in, validates the signed access token, and returns the current user",
     const me = await request("/api/auth/me", { cookies });
     assert.equal(me.status, 200);
     assert.equal((await me.json()).user.email, "buyer@example.com");
+
+    const cart = await request("/api/cart", { cookies });
+    assert.equal(cart.status, 200);
+    assert.deepEqual((await cart.json()).cart.items, []);
 
     const tokenParts = cookies[ACCESS_COOKIE].split(".");
     tokenParts[2] = `${tokenParts[2][0] === "a" ? "b" : "a"}${tokenParts[2].slice(1)}`;
