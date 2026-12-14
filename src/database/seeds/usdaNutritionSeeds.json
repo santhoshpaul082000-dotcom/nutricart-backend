@@ -1,0 +1,1389 @@
+﻿{
+    "referenceBasis":  "USDA reference food per 100 g",
+    "items":  {
+                  "white-rice":  {
+                                     "nutrients":  {
+                                                       "1005":  79.95,
+                                                       "1093":  5,
+                                                       "1004":  0.66,
+                                                       "1079":  1.3,
+                                                       "2000":  0.12,
+                                                       "1258":  0.18,
+                                                       "1003":  7.13,
+                                                       "1008":  365
+                                                   },
+                                     "fdcId":  168877,
+                                     "referenceDescription":  "Rice, white, long-grain, regular, raw, enriched"
+                                 },
+                  "dried-goji-berries":  {
+                                             "nutrients":  {
+                                                               "1005":  77.06,
+                                                               "1093":  298,
+                                                               "1004":  0.39,
+                                                               "1079":  13,
+                                                               "2000":  45.61,
+                                                               "1258":  0,
+                                                               "1003":  14.26,
+                                                               "1008":  349
+                                                           },
+                                             "fdcId":  173032,
+                                             "referenceDescription":  "Goji berries, dried"
+                                         },
+                  "amaranth-grain":  {
+                                         "nutrients":  {
+                                                           "1005":  65.25,
+                                                           "1093":  4,
+                                                           "1004":  7.02,
+                                                           "1079":  6.7,
+                                                           "2000":  1.69,
+                                                           "1258":  1.459,
+                                                           "1003":  13.56,
+                                                           "1008":  371
+                                                       },
+                                         "fdcId":  170682,
+                                         "referenceDescription":  "Amaranth grain, uncooked"
+                                     },
+                  "millet":  {
+                                 "nutrients":  {
+                                                   "1005":  72.85,
+                                                   "1093":  5,
+                                                   "1004":  4.22,
+                                                   "1079":  8.5,
+                                                   "1258":  0.723,
+                                                   "1003":  11.02,
+                                                   "1008":  378
+                                               },
+                                 "fdcId":  169702,
+                                 "referenceDescription":  "Millet, raw"
+                             },
+                  "red-chili-flakes":  {
+                                           "nutrients":  {
+                                                             "1005":  56.63,
+                                                             "1093":  30,
+                                                             "1004":  17.27,
+                                                             "1079":  27.2,
+                                                             "2000":  10.34,
+                                                             "1258":  3.26,
+                                                             "1003":  12.01,
+                                                             "1008":  318
+                                                         },
+                                           "fdcId":  170932,
+                                           "referenceDescription":  "Spices, pepper, red or cayenne"
+                                       },
+                  "peanuts":  {
+                                  "nutrients":  {
+                                                    "1005":  16.13,
+                                                    "1093":  18,
+                                                    "1004":  49.24,
+                                                    "1079":  8.5,
+                                                    "2000":  4.72,
+                                                    "1258":  6.279,
+                                                    "1003":  25.8,
+                                                    "1008":  567
+                                                },
+                                  "fdcId":  172430,
+                                  "referenceDescription":  "Peanuts, all types, raw"
+                              },
+                  "rolled-rye-flakes":  {
+                                            "nutrients":  {
+                                                              "1005":  75.86,
+                                                              "1093":  2,
+                                                              "1004":  1.63,
+                                                              "1079":  15.1,
+                                                              "2000":  0.98,
+                                                              "1258":  0.197,
+                                                              "1003":  10.34,
+                                                              "1008":  338
+                                                          },
+                                            "fdcId":  168884,
+                                            "referenceDescription":  "Rye grain"
+                                        },
+                  "salt":  {
+                               "nutrients":  {
+                                                 "1005":  0,
+                                                 "1093":  38758,
+                                                 "1004":  0,
+                                                 "1079":  0,
+                                                 "2000":  0,
+                                                 "1258":  0,
+                                                 "1003":  0,
+                                                 "1008":  0
+                                             },
+                               "fdcId":  173468,
+                               "referenceDescription":  "Salt, table"
+                           },
+                  "wheat-semolina":  {
+                                         "nutrients":  {
+                                                           "1005":  72.83,
+                                                           "1093":  1,
+                                                           "1004":  1.05,
+                                                           "1079":  3.9,
+                                                           "1258":  0.15,
+                                                           "1003":  12.68,
+                                                           "1008":  360
+                                                       },
+                                         "fdcId":  168933,
+                                         "referenceDescription":  "Semolina, unenriched"
+                                     },
+                  "dried-mulberries":  {
+                                           "nutrients":  {
+                                                             "1005":  9.8,
+                                                             "1093":  10,
+                                                             "1004":  0.39,
+                                                             "1079":  1.7,
+                                                             "2000":  8.1,
+                                                             "1258":  0.027,
+                                                             "1003":  1.44,
+                                                             "1008":  43
+                                                         },
+                                           "fdcId":  169913,
+                                           "referenceDescription":  "Mulberries, raw"
+                                       },
+                  "maple-syrup":  {
+                                      "nutrients":  {
+                                                        "1005":  67.38,
+                                                        "1093":  9,
+                                                        "1004":  0,
+                                                        "1079":  0,
+                                                        "2000":  59.92,
+                                                        "1003":  0,
+                                                        "1008":  270
+                                                    },
+                                      "fdcId":  170276,
+                                      "referenceDescription":  "Syrup, maple, Canadian"
+                                  },
+                  "red-lentils":  {
+                                      "nutrients":  {
+                                                        "1005":  63.1,
+                                                        "1093":  7,
+                                                        "1004":  2.17,
+                                                        "1079":  10.8,
+                                                        "1258":  0.379,
+                                                        "1003":  23.91,
+                                                        "1008":  358
+                                                    },
+                                      "fdcId":  174284,
+                                      "referenceDescription":  "Lentils, pink or red, raw"
+                                  },
+                  "ground-ginger":  {
+                                        "nutrients":  {
+                                                          "1005":  71.62,
+                                                          "1093":  27,
+                                                          "1004":  4.24,
+                                                          "1079":  14.1,
+                                                          "2000":  3.39,
+                                                          "1258":  2.599,
+                                                          "1003":  8.98,
+                                                          "1008":  335
+                                                      },
+                                        "fdcId":  170926,
+                                        "referenceDescription":  "Spices, ginger, ground"
+                                    },
+                  "blackstrap-molasses":  {
+                                              "nutrients":  {
+                                                                "1005":  74.73,
+                                                                "1093":  37,
+                                                                "1004":  0.1,
+                                                                "1079":  0,
+                                                                "2000":  74.72,
+                                                                "1258":  0.018,
+                                                                "1003":  0,
+                                                                "1008":  290
+                                                            },
+                                              "fdcId":  168820,
+                                              "referenceDescription":  "Molasses"
+                                          },
+                  "basmati-rice":  {
+                                       "nutrients":  {
+                                                         "1005":  79.95,
+                                                         "1093":  5,
+                                                         "1004":  0.66,
+                                                         "1079":  1.3,
+                                                         "2000":  0.12,
+                                                         "1258":  0.18,
+                                                         "1003":  7.13,
+                                                         "1008":  365
+                                                     },
+                                       "fdcId":  168877,
+                                       "referenceDescription":  "Rice, white, long-grain, regular, raw, enriched"
+                                   },
+                  "dried-thyme":  {
+                                      "nutrients":  {
+                                                        "1005":  63.94,
+                                                        "1093":  55,
+                                                        "1004":  7.43,
+                                                        "1079":  37,
+                                                        "2000":  1.71,
+                                                        "1258":  2.73,
+                                                        "1003":  9.11,
+                                                        "1008":  276
+                                                    },
+                                      "fdcId":  170938,
+                                      "referenceDescription":  "Spices, thyme, dried"
+                                  },
+                  "quinoa":  {
+                                 "nutrients":  {
+                                                   "1005":  64.16,
+                                                   "1093":  5,
+                                                   "1004":  6.07,
+                                                   "1079":  7,
+                                                   "1258":  0.706,
+                                                   "1003":  14.12,
+                                                   "1008":  368
+                                               },
+                                 "fdcId":  168874,
+                                 "referenceDescription":  "Quinoa, uncooked"
+                             },
+                  "bulgur-wheat":  {
+                                       "nutrients":  {
+                                                         "1005":  75.87,
+                                                         "1093":  17,
+                                                         "1004":  1.33,
+                                                         "1079":  12.5,
+                                                         "2000":  0.41,
+                                                         "1258":  0.232,
+                                                         "1003":  12.29,
+                                                         "1008":  342
+                                                     },
+                                       "fdcId":  170688,
+                                       "referenceDescription":  "Bulgur, dry"
+                                   },
+                  "garlic-powder":  {
+                                        "nutrients":  {
+                                                          "1005":  72.73,
+                                                          "1093":  60,
+                                                          "1004":  0.73,
+                                                          "1079":  9,
+                                                          "2000":  2.43,
+                                                          "1258":  0.249,
+                                                          "1003":  16.55,
+                                                          "1008":  331
+                                                      },
+                                        "fdcId":  171325,
+                                        "referenceDescription":  "Spices, garlic powder"
+                                    },
+                  "unsweetened-dried-cherries":  {
+                                                     "nutrients":  {
+                                                                       "1005":  16.01,
+                                                                       "1093":  0,
+                                                                       "1004":  0.2,
+                                                                       "1079":  2.1,
+                                                                       "2000":  12.82,
+                                                                       "1258":  0.038,
+                                                                       "1003":  1.06,
+                                                                       "1008":  63
+                                                                   },
+                                                     "fdcId":  171719,
+                                                     "referenceDescription":  "Cherries, sweet, raw"
+                                                 },
+                  "unsweetened-shredded-coconut":  {
+                                                       "nutrients":  {
+                                                                         "1005":  23.65,
+                                                                         "1093":  37,
+                                                                         "1004":  64.53,
+                                                                         "1079":  16.3,
+                                                                         "2000":  7.35,
+                                                                         "1258":  57.218,
+                                                                         "1003":  6.88,
+                                                                         "1008":  660
+                                                                     },
+                                                       "fdcId":  170170,
+                                                       "referenceDescription":  "Nuts, coconut meat, dried (desiccated), not sweetened"
+                                                   },
+                  "sorghum-grain":  {
+                                        "nutrients":  {
+                                                          "1005":  72.09,
+                                                          "1093":  2,
+                                                          "1004":  3.46,
+                                                          "1079":  6.7,
+                                                          "2000":  2.53,
+                                                          "1258":  0.61,
+                                                          "1003":  10.62,
+                                                          "1008":  329
+                                                      },
+                                        "fdcId":  169716,
+                                        "referenceDescription":  "Sorghum grain"
+                                    },
+                  "pecans":  {
+                                 "nutrients":  {
+                                                   "1005":  13.86,
+                                                   "1093":  0,
+                                                   "1004":  71.97,
+                                                   "1079":  9.6,
+                                                   "2000":  3.97,
+                                                   "1258":  6.18,
+                                                   "1003":  9.17,
+                                                   "1008":  691
+                                               },
+                                 "fdcId":  170182,
+                                 "referenceDescription":  "Nuts, pecans"
+                             },
+                  "almonds":  {
+                                  "nutrients":  {
+                                                    "1005":  21.55,
+                                                    "1093":  1,
+                                                    "1004":  49.93,
+                                                    "1079":  12.5,
+                                                    "2000":  4.35,
+                                                    "1258":  3.802,
+                                                    "1003":  21.15,
+                                                    "1008":  579
+                                                },
+                                  "fdcId":  170567,
+                                  "referenceDescription":  "Nuts, almonds"
+                              },
+                  "green-tea-leaves":  {
+                                           "nutrients":  {
+                                                             "1005":  0,
+                                                             "1093":  1,
+                                                             "1004":  0,
+                                                             "1079":  0,
+                                                             "2000":  0,
+                                                             "1258":  0,
+                                                             "1003":  0.22,
+                                                             "1008":  1
+                                                         },
+                                           "fdcId":  171917,
+                                           "referenceDescription":  "Beverages, tea, green, brewed, regular"
+                                       },
+                  "rye-berries":  {
+                                      "nutrients":  {
+                                                        "1005":  75.86,
+                                                        "1093":  2,
+                                                        "1004":  1.63,
+                                                        "1079":  15.1,
+                                                        "2000":  0.98,
+                                                        "1258":  0.197,
+                                                        "1003":  10.34,
+                                                        "1008":  338
+                                                    },
+                                      "fdcId":  168884,
+                                      "referenceDescription":  "Rye grain"
+                                  },
+                  "fennel-seeds":  {
+                                       "nutrients":  {
+                                                         "1005":  52.29,
+                                                         "1093":  88,
+                                                         "1004":  14.87,
+                                                         "1079":  39.8,
+                                                         "1258":  0.48,
+                                                         "1003":  15.8,
+                                                         "1008":  345
+                                                     },
+                                       "fdcId":  171323,
+                                       "referenceDescription":  "Spices, fennel seed"
+                                   },
+                  "mung-beans":  {
+                                     "nutrients":  {
+                                                       "1005":  62.62,
+                                                       "1093":  15,
+                                                       "1004":  1.15,
+                                                       "1079":  16.3,
+                                                       "2000":  6.6,
+                                                       "1258":  0.348,
+                                                       "1003":  23.86,
+                                                       "1008":  347
+                                                   },
+                                     "fdcId":  174256,
+                                     "referenceDescription":  "Mung beans, mature seeds, raw"
+                                 },
+                  "unsweetened-dried-mango":  {
+                                                  "nutrients":  {
+                                                                    "1005":  78.58,
+                                                                    "1093":  162,
+                                                                    "1004":  1.18,
+                                                                    "1079":  2.4,
+                                                                    "2000":  66.27,
+                                                                    "1258":  0.287,
+                                                                    "1003":  2.45,
+                                                                    "1008":  319
+                                                                },
+                                                  "fdcId":  169091,
+                                                  "referenceDescription":  "Mango, dried, sweetened"
+                                              },
+                  "cannellini-beans":  {
+                                           "nutrients":  {
+                                                             "1005":  62.37,
+                                                             "1093":  14,
+                                                             "1004":  1.14,
+                                                             "1079":  20.2,
+                                                             "2000":  2.26,
+                                                             "1258":  0.356,
+                                                             "1003":  21.86,
+                                                             "1008":  339
+                                                         },
+                                           "fdcId":  175190,
+                                           "referenceDescription":  "Beans, great northern, mature seeds, raw (Includes foods for USDA\u0027s Food Distribution Program)"
+                                       },
+                  "desiccated-coconut":  {
+                                             "nutrients":  {
+                                                               "1005":  23.65,
+                                                               "1093":  37,
+                                                               "1004":  64.53,
+                                                               "1079":  16.3,
+                                                               "2000":  7.35,
+                                                               "1258":  57.218,
+                                                               "1003":  6.88,
+                                                               "1008":  660
+                                                           },
+                                             "fdcId":  170170,
+                                             "referenceDescription":  "Nuts, coconut meat, dried (desiccated), not sweetened"
+                                         },
+                  "unsweetened-dried-cranberries":  {
+                                                        "nutrients":  {
+                                                                          "1005":  82.8,
+                                                                          "1093":  5,
+                                                                          "1004":  1.09,
+                                                                          "1079":  5.3,
+                                                                          "2000":  72.56,
+                                                                          "1258":  0.088,
+                                                                          "1003":  0.17,
+                                                                          "1008":  308
+                                                                      },
+                                                        "fdcId":  171723,
+                                                        "referenceDescription":  "Cranberries, dried, sweetened (Includes foods for USDA\u0027s Food Distribution Program)"
+                                                    },
+                  "dried-oregano":  {
+                                        "nutrients":  {
+                                                          "1005":  68.92,
+                                                          "1093":  25,
+                                                          "1004":  4.28,
+                                                          "1079":  42.5,
+                                                          "2000":  4.09,
+                                                          "1258":  1.551,
+                                                          "1003":  9,
+                                                          "1008":  265
+                                                      },
+                                        "fdcId":  171328,
+                                        "referenceDescription":  "Spices, oregano, dried"
+                                    },
+                  "dried-prunes":  {
+                                       "nutrients":  {
+                                                         "1005":  63.88,
+                                                         "1093":  2,
+                                                         "1004":  0.38,
+                                                         "1079":  7.1,
+                                                         "2000":  38.13,
+                                                         "1258":  0.088,
+                                                         "1003":  2.18,
+                                                         "1008":  240
+                                                     },
+                                       "fdcId":  168162,
+                                       "referenceDescription":  "Plums, dried (prunes), uncooked"
+                                   },
+                  "matcha-green-tea-powder":  {
+                                                  "nutrients":  {
+                                                                    "1005":  0,
+                                                                    "1093":  1,
+                                                                    "1004":  0,
+                                                                    "1079":  0,
+                                                                    "2000":  0,
+                                                                    "1258":  0,
+                                                                    "1003":  0.22,
+                                                                    "1008":  1
+                                                                },
+                                                  "fdcId":  171917,
+                                                  "referenceDescription":  "Beverages, tea, green, brewed, regular"
+                                              },
+                  "rolled-oats":  {
+                                      "nutrients":  {
+                                                        "1005":  67.7,
+                                                        "1093":  6,
+                                                        "1004":  6.52,
+                                                        "1079":  10.1,
+                                                        "2000":  0.99,
+                                                        "1258":  1.11,
+                                                        "1003":  13.15,
+                                                        "1008":  379
+                                                    },
+                                      "fdcId":  173904,
+                                      "referenceDescription":  "Cereals, oats, regular and quick, not fortified, dry"
+                                  },
+                  "dried-dates":  {
+                                      "nutrients":  {
+                                                        "1005":  74.97,
+                                                        "1093":  1,
+                                                        "1004":  0.15,
+                                                        "1079":  6.7,
+                                                        "2000":  66.47,
+                                                        "1003":  1.81,
+                                                        "1008":  277
+                                                    },
+                                      "fdcId":  168191,
+                                      "referenceDescription":  "Dates, medjool"
+                                  },
+                  "unsweetened-dried-pear":  {
+                                                 "nutrients":  {
+                                                                   "1005":  69.7,
+                                                                   "1093":  6,
+                                                                   "1004":  0.63,
+                                                                   "1079":  7.5,
+                                                                   "2000":  62.2,
+                                                                   "1258":  0.035,
+                                                                   "1003":  1.87,
+                                                                   "1008":  262
+                                                               },
+                                                 "fdcId":  169121,
+                                                 "referenceDescription":  "Pears, dried, sulfured, uncooked"
+                                             },
+                  "sesame-oil":  {
+                                     "nutrients":  {
+                                                       "1005":  0,
+                                                       "1093":  0,
+                                                       "1004":  100,
+                                                       "1079":  0,
+                                                       "2000":  0,
+                                                       "1258":  14.2,
+                                                       "1003":  0,
+                                                       "1008":  884
+                                                   },
+                                     "fdcId":  171016,
+                                     "referenceDescription":  "Oil, sesame, salad or cooking"
+                                 },
+                  "macadamia-nuts":  {
+                                         "nutrients":  {
+                                                           "1005":  13.82,
+                                                           "1093":  5,
+                                                           "1004":  75.77,
+                                                           "1079":  8.6,
+                                                           "2000":  4.57,
+                                                           "1258":  12.061,
+                                                           "1003":  7.91,
+                                                           "1008":  718
+                                                       },
+                                         "fdcId":  170178,
+                                         "referenceDescription":  "Nuts, macadamia nuts, raw"
+                                     },
+                  "black-tea-leaves":  {
+                                           "nutrients":  {
+                                                             "1005":  0.3,
+                                                             "1093":  3,
+                                                             "1004":  0,
+                                                             "1079":  0,
+                                                             "2000":  0,
+                                                             "1258":  0.002,
+                                                             "1003":  0,
+                                                             "1008":  1
+                                                         },
+                                           "fdcId":  173227,
+                                           "referenceDescription":  "Beverages, tea, black, brewed, prepared with tap water"
+                                       },
+                  "navy-beans":  {
+                                     "nutrients":  {
+                                                       "1005":  60.75,
+                                                       "1093":  5,
+                                                       "1004":  1.5,
+                                                       "1079":  15.3,
+                                                       "2000":  3.88,
+                                                       "1258":  0.17,
+                                                       "1003":  22.33,
+                                                       "1008":  337
+                                                   },
+                                     "fdcId":  173745,
+                                     "referenceDescription":  "Beans, navy, mature seeds, raw"
+                                 },
+                  "dried-rosemary":  {
+                                         "nutrients":  {
+                                                           "1005":  64.06,
+                                                           "1093":  50,
+                                                           "1004":  15.22,
+                                                           "1079":  42.6,
+                                                           "1258":  7.371,
+                                                           "1003":  4.88,
+                                                           "1008":  331
+                                                       },
+                                         "fdcId":  171333,
+                                         "referenceDescription":  "Spices, rosemary, dried"
+                                     },
+                  "cashews":  {
+                                  "nutrients":  {
+                                                    "1005":  30.19,
+                                                    "1093":  12,
+                                                    "1004":  43.85,
+                                                    "1079":  3.3,
+                                                    "2000":  5.91,
+                                                    "1258":  7.783,
+                                                    "1003":  18.22,
+                                                    "1008":  553
+                                                },
+                                  "fdcId":  170162,
+                                  "referenceDescription":  "Nuts, cashew nuts, raw"
+                              },
+                  "steel-cut-oats":  {
+                                         "nutrients":  {
+                                                           "1005":  67.7,
+                                                           "1093":  6,
+                                                           "1004":  6.52,
+                                                           "1079":  10.1,
+                                                           "2000":  0.99,
+                                                           "1258":  1.11,
+                                                           "1003":  13.15,
+                                                           "1008":  379
+                                                       },
+                                         "fdcId":  173904,
+                                         "referenceDescription":  "Cereals, oats, regular and quick, not fortified, dry"
+                                     },
+                  "adzuki-beans":  {
+                                       "nutrients":  {
+                                                         "1005":  62.9,
+                                                         "1093":  5,
+                                                         "1004":  0.53,
+                                                         "1079":  12.7,
+                                                         "1258":  0.191,
+                                                         "1003":  19.87,
+                                                         "1008":  329
+                                                     },
+                                       "fdcId":  173727,
+                                       "referenceDescription":  "Beans, adzuki, mature seeds, raw"
+                                   },
+                  "chia-seeds":  {
+                                     "nutrients":  {
+                                                       "1005":  42.12,
+                                                       "1093":  16,
+                                                       "1004":  30.74,
+                                                       "1079":  34.4,
+                                                       "1258":  3.33,
+                                                       "1003":  16.54,
+                                                       "1008":  486
+                                                   },
+                                     "fdcId":  170554,
+                                     "referenceDescription":  "Seeds, chia seeds, dried"
+                                 },
+                  "black-peppercorns":  {
+                                            "nutrients":  {
+                                                              "1005":  63.95,
+                                                              "1093":  20,
+                                                              "1004":  3.26,
+                                                              "1079":  25.3,
+                                                              "2000":  0.64,
+                                                              "1258":  1.392,
+                                                              "1003":  10.39,
+                                                              "1008":  251
+                                                          },
+                                            "fdcId":  170931,
+                                            "referenceDescription":  "Spices, pepper, black"
+                                        },
+                  "unsweetened-dried-pineapple":  {
+                                                      "nutrients":  {
+                                                                        "1005":  11.82,
+                                                                        "1093":  1,
+                                                                        "1004":  0.13,
+                                                                        "2000":  8.29,
+                                                                        "1003":  0.55,
+                                                                        "1008":  45
+                                                                    },
+                                                      "fdcId":  168193,
+                                                      "referenceDescription":  "Pineapple, raw, traditional varieties"
+                                                  },
+                  "dried-chamomile-flowers":  {
+                                                  "nutrients":  {
+                                                                    "1005":  0.2,
+                                                                    "1093":  1,
+                                                                    "1004":  0,
+                                                                    "1079":  0,
+                                                                    "2000":  0,
+                                                                    "1258":  0.002,
+                                                                    "1003":  0,
+                                                                    "1008":  1
+                                                                },
+                                                  "fdcId":  174156,
+                                                  "referenceDescription":  "Beverages, tea, herb, brewed, chamomile"
+                                              },
+                  "green-lentils":  {
+                                        "nutrients":  {
+                                                          "1005":  63.35,
+                                                          "1093":  6,
+                                                          "1004":  1.06,
+                                                          "1079":  10.7,
+                                                          "2000":  2.03,
+                                                          "1258":  0.154,
+                                                          "1003":  24.63,
+                                                          "1008":  352
+                                                      },
+                                        "fdcId":  172420,
+                                        "referenceDescription":  "Lentils, raw"
+                                    },
+                  "unsweetened-dried-blueberries":  {
+                                                        "nutrients":  {
+                                                                          "1005":  80,
+                                                                          "1093":  3,
+                                                                          "1004":  2.5,
+                                                                          "1079":  7.5,
+                                                                          "2000":  67.5,
+                                                                          "1258":  0.2,
+                                                                          "1003":  2.5,
+                                                                          "1008":  317
+                                                                      },
+                                                        "fdcId":  168158,
+                                                        "referenceDescription":  "Blueberries, dried, sweetened"
+                                                    },
+                  "dried-chickpeas":  {
+                                          "nutrients":  {
+                                                            "1005":  62.95,
+                                                            "1093":  24,
+                                                            "1004":  6.04,
+                                                            "1079":  12.2,
+                                                            "2000":  10.7,
+                                                            "1258":  0.603,
+                                                            "1003":  20.47,
+                                                            "1008":  378
+                                                        },
+                                          "fdcId":  173756,
+                                          "referenceDescription":  "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw"
+                                      },
+                  "soybeans":  {
+                                   "nutrients":  {
+                                                     "1005":  30.16,
+                                                     "1093":  2,
+                                                     "1004":  19.94,
+                                                     "1079":  9.3,
+                                                     "2000":  7.33,
+                                                     "1258":  2.884,
+                                                     "1003":  36.49,
+                                                     "1008":  446
+                                                 },
+                                   "fdcId":  174270,
+                                   "referenceDescription":  "Soybeans, mature seeds, raw"
+                               },
+                  "sea-salt":  {
+                                   "nutrients":  {
+                                                     "1005":  0,
+                                                     "1093":  38758,
+                                                     "1004":  0,
+                                                     "1079":  0,
+                                                     "2000":  0,
+                                                     "1258":  0,
+                                                     "1003":  0,
+                                                     "1008":  0
+                                                 },
+                                   "fdcId":  173468,
+                                   "referenceDescription":  "Salt, table"
+                               },
+                  "dried-basil":  {
+                                      "nutrients":  {
+                                                        "1005":  47.75,
+                                                        "1093":  76,
+                                                        "1004":  4.07,
+                                                        "1079":  37.7,
+                                                        "2000":  1.71,
+                                                        "1258":  2.157,
+                                                        "1003":  22.98,
+                                                        "1008":  233
+                                                    },
+                                      "fdcId":  171317,
+                                      "referenceDescription":  "Spices, basil, dried"
+                                  },
+                  "unsweetened-cocoa-powder":  {
+                                                   "nutrients":  {
+                                                                     "1005":  57.9,
+                                                                     "1093":  21,
+                                                                     "1004":  13.7,
+                                                                     "1079":  37,
+                                                                     "2000":  1.75,
+                                                                     "1258":  8.07,
+                                                                     "1003":  19.6,
+                                                                     "1008":  228
+                                                                 },
+                                                   "fdcId":  169593,
+                                                   "referenceDescription":  "Cocoa, dry powder, unsweetened"
+                                               },
+                  "walnuts":  {
+                                  "nutrients":  {
+                                                    "1005":  13.71,
+                                                    "1093":  2,
+                                                    "1004":  65.21,
+                                                    "1079":  6.7,
+                                                    "2000":  2.61,
+                                                    "1258":  6.126,
+                                                    "1003":  15.23,
+                                                    "1008":  654
+                                                },
+                                  "fdcId":  170187,
+                                  "referenceDescription":  "Nuts, walnuts, english"
+                              },
+                  "unsweetened-dried-apple":  {
+                                                  "nutrients":  {
+                                                                    "1005":  65.89,
+                                                                    "1093":  87,
+                                                                    "1004":  0.32,
+                                                                    "1079":  8.7,
+                                                                    "2000":  57.19,
+                                                                    "1258":  0.052,
+                                                                    "1003":  0.93,
+                                                                    "1008":  243
+                                                                },
+                                                  "fdcId":  171691,
+                                                  "referenceDescription":  "Apples, dried, sulfured, uncooked"
+                                              },
+                  "dried-apricots":  {
+                                         "nutrients":  {
+                                                           "1005":  82.89,
+                                                           "1093":  13,
+                                                           "1004":  0.62,
+                                                           "1258":  0.043,
+                                                           "1003":  4.9,
+                                                           "1008":  320
+                                                       },
+                                         "fdcId":  171702,
+                                         "referenceDescription":  "Apricots, dehydrated (low-moisture), sulfured, uncooked"
+                                     },
+                  "split-peas":  {
+                                     "nutrients":  {
+                                                       "1005":  61.63,
+                                                       "1093":  5,
+                                                       "1004":  3.89,
+                                                       "1079":  22.2,
+                                                       "2000":  3.14,
+                                                       "1258":  0.408,
+                                                       "1003":  23.12,
+                                                       "1008":  364
+                                                   },
+                                     "fdcId":  172428,
+                                     "referenceDescription":  "Peas, green, split, mature seeds, raw"
+                                 },
+                  "golden-flaxseed":  {
+                                          "nutrients":  {
+                                                            "1005":  28.88,
+                                                            "1093":  30,
+                                                            "1004":  42.16,
+                                                            "1079":  27.3,
+                                                            "2000":  1.55,
+                                                            "1258":  3.663,
+                                                            "1003":  18.29,
+                                                            "1008":  534
+                                                        },
+                                          "fdcId":  169414,
+                                          "referenceDescription":  "Seeds, flaxseed"
+                                      },
+                  "cornmeal":  {
+                                   "nutrients":  {
+                                                     "1005":  79.45,
+                                                     "1093":  7,
+                                                     "1004":  1.75,
+                                                     "1079":  3.9,
+                                                     "2000":  1.61,
+                                                     "1258":  0.22,
+                                                     "1003":  7.11,
+                                                     "1008":  370
+                                                 },
+                                   "fdcId":  168867,
+                                   "referenceDescription":  "Cornmeal, degermed, enriched, yellow"
+                               },
+                  "whole-cloves":  {
+                                       "nutrients":  {
+                                                         "1005":  65.53,
+                                                         "1093":  277,
+                                                         "1004":  13,
+                                                         "1079":  33.9,
+                                                         "2000":  2.38,
+                                                         "1258":  3.952,
+                                                         "1003":  5.97,
+                                                         "1008":  274
+                                                     },
+                                       "fdcId":  171321,
+                                       "referenceDescription":  "Spices, cloves, ground"
+                                   },
+                  "quick-oats":  {
+                                     "nutrients":  {
+                                                       "1005":  67.7,
+                                                       "1093":  6,
+                                                       "1004":  6.52,
+                                                       "1079":  10.1,
+                                                       "2000":  0.99,
+                                                       "1258":  1.11,
+                                                       "1003":  13.15,
+                                                       "1008":  379
+                                                   },
+                                     "fdcId":  173904,
+                                     "referenceDescription":  "Cereals, oats, regular and quick, not fortified, dry"
+                                 },
+                  "lupini-beans":  {
+                                       "nutrients":  {
+                                                         "1005":  40.37,
+                                                         "1093":  15,
+                                                         "1004":  9.74,
+                                                         "1079":  18.9,
+                                                         "1258":  1.156,
+                                                         "1003":  36.17,
+                                                         "1008":  371
+                                                     },
+                                       "fdcId":  172423,
+                                       "referenceDescription":  "Lupins, mature seeds, raw"
+                                   },
+                  "fava-beans":  {
+                                     "nutrients":  {
+                                                       "1005":  58.29,
+                                                       "1093":  13,
+                                                       "1004":  1.53,
+                                                       "1079":  25,
+                                                       "2000":  5.7,
+                                                       "1258":  0.254,
+                                                       "1003":  26.12,
+                                                       "1008":  341
+                                                   },
+                                     "fdcId":  175205,
+                                     "referenceDescription":  "Broadbeans (fava beans), mature seeds, raw"
+                                 },
+                  "dried-figs":  {
+                                     "nutrients":  {
+                                                       "1005":  63.87,
+                                                       "1093":  10,
+                                                       "1004":  0.93,
+                                                       "1079":  9.8,
+                                                       "2000":  47.92,
+                                                       "1258":  0.144,
+                                                       "1003":  3.3,
+                                                       "1008":  249
+                                                   },
+                                     "fdcId":  174665,
+                                     "referenceDescription":  "Figs, dried, uncooked"
+                                 },
+                  "whole-wheat-flour":  {
+                                            "nutrients":  {
+                                                              "1005":  74.48,
+                                                              "1093":  3,
+                                                              "1004":  1.95,
+                                                              "1079":  13.1,
+                                                              "2000":  1.02,
+                                                              "1258":  0.43,
+                                                              "1003":  9.61,
+                                                              "1008":  332
+                                                          },
+                                            "fdcId":  168944,
+                                            "referenceDescription":  "Wheat flour, whole-grain, soft wheat"
+                                        },
+                  "ground-cumin":  {
+                                       "nutrients":  {
+                                                         "1005":  44.24,
+                                                         "1093":  168,
+                                                         "1004":  22.27,
+                                                         "1079":  10.5,
+                                                         "2000":  2.25,
+                                                         "1258":  1.535,
+                                                         "1003":  17.81,
+                                                         "1008":  375
+                                                     },
+                                       "fdcId":  170923,
+                                       "referenceDescription":  "Spices, cumin seed"
+                                   },
+                  "yellow-mustard-seeds":  {
+                                               "nutrients":  {
+                                                                 "1005":  28.09,
+                                                                 "1093":  13,
+                                                                 "1004":  36.24,
+                                                                 "1079":  12.2,
+                                                                 "2000":  6.79,
+                                                                 "1258":  1.989,
+                                                                 "1003":  26.08,
+                                                                 "1008":  508
+                                                             },
+                                               "fdcId":  170929,
+                                               "referenceDescription":  "Spices, mustard seed, ground"
+                                           },
+                  "onion-powder":  {
+                                       "nutrients":  {
+                                                         "1005":  79.12,
+                                                         "1093":  73,
+                                                         "1004":  1.04,
+                                                         "1079":  15.2,
+                                                         "2000":  6.63,
+                                                         "1258":  0.219,
+                                                         "1003":  10.41,
+                                                         "1008":  341
+                                                     },
+                                       "fdcId":  171327,
+                                       "referenceDescription":  "Spices, onion powder"
+                                   },
+                  "paprika":  {
+                                  "nutrients":  {
+                                                    "1005":  53.99,
+                                                    "1093":  68,
+                                                    "1004":  12.89,
+                                                    "1079":  34.9,
+                                                    "2000":  10.34,
+                                                    "1258":  2.14,
+                                                    "1003":  14.14,
+                                                    "1008":  282
+                                                },
+                                  "fdcId":  171329,
+                                  "referenceDescription":  "Spices, paprika"
+                              },
+                  "coriander-seeds":  {
+                                          "nutrients":  {
+                                                            "1005":  54.99,
+                                                            "1093":  35,
+                                                            "1004":  17.77,
+                                                            "1079":  41.9,
+                                                            "1258":  0.99,
+                                                            "1003":  12.37,
+                                                            "1008":  298
+                                                        },
+                                          "fdcId":  170922,
+                                          "referenceDescription":  "Spices, coriander seed"
+                                      },
+                  "ground-turmeric":  {
+                                          "nutrients":  {
+                                                            "1005":  67.14,
+                                                            "1093":  27,
+                                                            "1004":  3.25,
+                                                            "1079":  22.7,
+                                                            "2000":  3.21,
+                                                            "1258":  1.838,
+                                                            "1003":  9.68,
+                                                            "1008":  312
+                                                        },
+                                          "fdcId":  172231,
+                                          "referenceDescription":  "Spices, turmeric, ground"
+                                      },
+                  "ground-cardamom":  {
+                                          "nutrients":  {
+                                                            "1005":  68.47,
+                                                            "1093":  18,
+                                                            "1004":  6.7,
+                                                            "1079":  28,
+                                                            "1258":  0.68,
+                                                            "1003":  10.76,
+                                                            "1008":  311
+                                                        },
+                                          "fdcId":  170919,
+                                          "referenceDescription":  "Spices, cardamom"
+                                      },
+                  "honey":  {
+                                "nutrients":  {
+                                                  "1005":  82.4,
+                                                  "1093":  4,
+                                                  "1004":  0,
+                                                  "1079":  0.2,
+                                                  "2000":  82.12,
+                                                  "1258":  0,
+                                                  "1003":  0.3,
+                                                  "1008":  304
+                                              },
+                                "fdcId":  169640,
+                                "referenceDescription":  "Honey"
+                            },
+                  "hazelnuts":  {
+                                    "nutrients":  {
+                                                      "1005":  16.7,
+                                                      "1093":  0,
+                                                      "1004":  60.75,
+                                                      "1079":  9.7,
+                                                      "2000":  4.34,
+                                                      "1258":  4.464,
+                                                      "1003":  14.95,
+                                                      "1008":  628
+                                                  },
+                                    "fdcId":  170581,
+                                    "referenceDescription":  "Nuts, hazelnuts or filberts"
+                                },
+                  "coconut-oil":  {
+                                      "nutrients":  {
+                                                        "1005":  0,
+                                                        "1093":  0,
+                                                        "1004":  99.06,
+                                                        "1079":  0,
+                                                        "2000":  0,
+                                                        "1258":  82.475,
+                                                        "1003":  0,
+                                                        "1008":  892
+                                                    },
+                                      "fdcId":  171412,
+                                      "referenceDescription":  "Oil, coconut"
+                                  },
+                  "sesame-seeds":  {
+                                       "nutrients":  {
+                                                         "1005":  23.45,
+                                                         "1093":  11,
+                                                         "1004":  49.67,
+                                                         "1079":  11.8,
+                                                         "2000":  0.3,
+                                                         "1258":  6.957,
+                                                         "1003":  17.73,
+                                                         "1008":  573
+                                                     },
+                                       "fdcId":  170150,
+                                       "referenceDescription":  "Seeds, sesame seeds, whole, dried"
+                                   },
+                  "pistachios":  {
+                                     "nutrients":  {
+                                                       "1005":  27.17,
+                                                       "1093":  1,
+                                                       "1004":  45.32,
+                                                       "1079":  10.6,
+                                                       "2000":  7.66,
+                                                       "1258":  5.907,
+                                                       "1003":  20.16,
+                                                       "1008":  560
+                                                   },
+                                     "fdcId":  170184,
+                                     "referenceDescription":  "Nuts, pistachio nuts, raw"
+                                 },
+                  "avocado-oil":  {
+                                      "nutrients":  {
+                                                        "1005":  0,
+                                                        "1093":  0,
+                                                        "1004":  100,
+                                                        "1079":  0,
+                                                        "1258":  11.56,
+                                                        "1003":  0,
+                                                        "1008":  884
+                                                    },
+                                      "fdcId":  173573,
+                                      "referenceDescription":  "Oil, avocado"
+                                  },
+                  "black-eyed-peas":  {
+                                          "nutrients":  {
+                                                            "1005":  60.03,
+                                                            "1093":  16,
+                                                            "1004":  1.26,
+                                                            "1079":  10.6,
+                                                            "2000":  6.9,
+                                                            "1258":  0.331,
+                                                            "1003":  23.52,
+                                                            "1008":  336
+                                                        },
+                                          "fdcId":  173758,
+                                          "referenceDescription":  "Cowpeas, common (blackeyes, crowder, southern), mature seeds, raw"
+                                      },
+                  "brazil-nuts":  {
+                                      "nutrients":  {
+                                                        "1005":  11.74,
+                                                        "1093":  3,
+                                                        "1004":  67.1,
+                                                        "1079":  7.5,
+                                                        "2000":  2.33,
+                                                        "1258":  16.134,
+                                                        "1003":  14.32,
+                                                        "1008":  659
+                                                    },
+                                      "fdcId":  170569,
+                                      "referenceDescription":  "Nuts, brazilnuts, dried, unblanched"
+                                  },
+                  "sunflower-kernels":  {
+                                            "nutrients":  {
+                                                              "1005":  20,
+                                                              "1093":  9,
+                                                              "1004":  51.46,
+                                                              "1079":  8.6,
+                                                              "2000":  2.62,
+                                                              "1258":  4.455,
+                                                              "1003":  20.78,
+                                                              "1008":  584
+                                                          },
+                                            "fdcId":  170562,
+                                            "referenceDescription":  "Seeds, sunflower seed kernels, dried"
+                                        },
+                  "whole-coffee-beans":  {
+                                             "nutrients":  {
+                                                               "1005":  0,
+                                                               "1093":  2,
+                                                               "1004":  0.02,
+                                                               "1079":  0,
+                                                               "2000":  0,
+                                                               "1258":  0.002,
+                                                               "1003":  0.12,
+                                                               "1008":  1
+                                                           },
+                                             "fdcId":  171890,
+                                             "referenceDescription":  "Beverages, coffee, brewed, prepared with tap water"
+                                         },
+                  "buckwheat-groats":  {
+                                           "nutrients":  {
+                                                             "1005":  74.95,
+                                                             "1093":  11,
+                                                             "1004":  2.71,
+                                                             "1079":  10.3,
+                                                             "1258":  0.591,
+                                                             "1003":  11.73,
+                                                             "1008":  346
+                                                         },
+                                           "fdcId":  170685,
+                                           "referenceDescription":  "Buckwheat groats, roasted, dry"
+                                       },
+                  "teff-grain":  {
+                                     "nutrients":  {
+                                                       "1005":  73.13,
+                                                       "1093":  12,
+                                                       "1004":  2.38,
+                                                       "1079":  8,
+                                                       "2000":  1.84,
+                                                       "1258":  0.449,
+                                                       "1003":  13.3,
+                                                       "1008":  367
+                                                   },
+                                     "fdcId":  169747,
+                                     "referenceDescription":  "Teff, uncooked"
+                                 },
+                  "unsweetened-dried-banana":  {
+                                                   "nutrients":  {
+                                                                     "1005":  88.28,
+                                                                     "1093":  3,
+                                                                     "1004":  1.81,
+                                                                     "1079":  9.9,
+                                                                     "2000":  47.3,
+                                                                     "1258":  0.698,
+                                                                     "1003":  3.89,
+                                                                     "1008":  346
+                                                                 },
+                                                   "fdcId":  173945,
+                                                   "referenceDescription":  "Bananas, dehydrated, or banana powder"
+                                               },
+                  "pearled-barley":  {
+                                         "nutrients":  {
+                                                           "1005":  77.72,
+                                                           "1093":  9,
+                                                           "1004":  1.16,
+                                                           "1079":  15.6,
+                                                           "2000":  0.8,
+                                                           "1258":  0.244,
+                                                           "1003":  9.91,
+                                                           "1008":  352
+                                                       },
+                                         "fdcId":  170284,
+                                         "referenceDescription":  "Barley, pearled, raw"
+                                     },
+                  "pumpkin-seeds":  {
+                                        "nutrients":  {
+                                                          "1005":  10.71,
+                                                          "1093":  7,
+                                                          "1004":  49.05,
+                                                          "1079":  6,
+                                                          "2000":  1.4,
+                                                          "1258":  8.659,
+                                                          "1003":  30.23,
+                                                          "1008":  559
+                                                      },
+                                        "fdcId":  170556,
+                                        "referenceDescription":  "Seeds, pumpkin and squash seed kernels, dried"
+                                    },
+                  "brown-rice":  {
+                                     "nutrients":  {
+                                                       "1005":  76.25,
+                                                       "1093":  5,
+                                                       "1004":  3.2,
+                                                       "1079":  3.6,
+                                                       "2000":  0.66,
+                                                       "1258":  0.591,
+                                                       "1003":  7.54,
+                                                       "1008":  367
+                                                   },
+                                     "fdcId":  169703,
+                                     "referenceDescription":  "Rice, brown, long-grain, raw (Includes foods for USDA\u0027s Food Distribution Program)"
+                                 },
+                  "raisins":  {
+                                  "nutrients":  {
+                                                    "1005":  80.02,
+                                                    "1093":  24,
+                                                    "1004":  0.2,
+                                                    "1079":  3.3,
+                                                    "2000":  65.7,
+                                                    "1258":  0.065,
+                                                    "1003":  3.28,
+                                                    "1008":  301
+                                                },
+                                  "fdcId":  168164,
+                                  "referenceDescription":  "Raisins, golden, seedless"
+                              },
+                  "kidney-beans":  {
+                                       "nutrients":  {
+                                                         "1005":  60.01,
+                                                         "1093":  24,
+                                                         "1004":  0.83,
+                                                         "1079":  24.9,
+                                                         "2000":  2.23,
+                                                         "1258":  0.12,
+                                                         "1003":  23.58,
+                                                         "1008":  333
+                                                     },
+                                       "fdcId":  175193,
+                                       "referenceDescription":  "Beans, kidney, all types, mature seeds, raw"
+                                   },
+                  "pinto-beans":  {
+                                      "nutrients":  {
+                                                        "1005":  62.55,
+                                                        "1093":  12,
+                                                        "1004":  1.23,
+                                                        "1079":  15.5,
+                                                        "2000":  2.11,
+                                                        "1258":  0.235,
+                                                        "1003":  21.42,
+                                                        "1008":  347
+                                                    },
+                                      "fdcId":  175199,
+                                      "referenceDescription":  "Beans, pinto, mature seeds, raw (Includes foods for USDA\u0027s Food Distribution Program)"
+                                  },
+                  "olive-oil":  {
+                                    "nutrients":  {
+                                                      "1005":  0,
+                                                      "1093":  2,
+                                                      "1004":  100,
+                                                      "1079":  0,
+                                                      "2000":  0,
+                                                      "1258":  13.808,
+                                                      "1003":  0,
+                                                      "1008":  884
+                                                  },
+                                    "fdcId":  171413,
+                                    "referenceDescription":  "Oil, olive, salad or cooking"
+                                },
+                  "hemp-hearts":  {
+                                      "nutrients":  {
+                                                        "1005":  8.67,
+                                                        "1093":  5,
+                                                        "1004":  48.75,
+                                                        "1079":  4,
+                                                        "2000":  1.5,
+                                                        "1258":  4.6,
+                                                        "1003":  31.56,
+                                                        "1008":  553
+                                                    },
+                                      "fdcId":  170148,
+                                      "referenceDescription":  "Seeds, hemp seed, hulled"
+                                  },
+                  "black-beans":  {
+                                      "nutrients":  {
+                                                        "1005":  63.25,
+                                                        "1093":  9,
+                                                        "1004":  0.9,
+                                                        "1079":  15.5,
+                                                        "2000":  2.12,
+                                                        "1258":  0.232,
+                                                        "1003":  21.25,
+                                                        "1008":  339
+                                                    },
+                                      "fdcId":  175186,
+                                      "referenceDescription":  "Beans, black turtle, mature seeds, raw"
+                                  },
+                  "ground-cinnamon":  {
+                                          "nutrients":  {
+                                                            "1005":  80.59,
+                                                            "1093":  10,
+                                                            "1004":  1.24,
+                                                            "1079":  53.1,
+                                                            "2000":  2.17,
+                                                            "1258":  0.345,
+                                                            "1003":  3.99,
+                                                            "1008":  247
+                                                        },
+                                          "fdcId":  171320,
+                                          "referenceDescription":  "Spices, cinnamon, ground"
+                                      },
+                  "spelt-berries":  {
+                                        "nutrients":  {
+                                                          "1005":  70.19,
+                                                          "1093":  8,
+                                                          "1004":  2.43,
+                                                          "1079":  10.7,
+                                                          "2000":  6.82,
+                                                          "1258":  0.406,
+                                                          "1003":  14.57,
+                                                          "1008":  338
+                                                      },
+                                        "fdcId":  169745,
+                                        "referenceDescription":  "Spelt, uncooked"
+                                    }
+              },
+    "sourceUrl":  "https://fdc.nal.usda.gov/download-datasets/",
+    "source":  "USDA FoodData Central SR Legacy",
+    "release":  "2018-04"
+}

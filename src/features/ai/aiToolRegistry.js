@@ -247,18 +247,14 @@ function filterProductsForProfile(items, profileValue) {
     let unverifiedFoodTypeCount = 0;
     let unverifiedTextureCount = 0;
     let unverifiedTasteCount = 0;
-    let syntheticDemoProductCount = 0;
     const excludedProducts = [];
 
     const filteredItems = items.flatMap((product) => {
+        if (product.demoData === true) return [];
         const ingredients = ingredientNames(product);
         const compatibility = allergyCompatibility(product, allergies);
         const ingredientInfoStatus = compatibility.ingredientStatus;
         const allergenInfoStatus = compatibility.allergenStatus;
-        const syntheticDemoLabels = product.demoData === true
-            && product.ingredientLabel?.source?.provider === "demo_synthetic"
-            && product.allergenLabel?.source?.provider === "demo_synthetic";
-        if (syntheticDemoLabels) syntheticDemoProductCount += 1;
         if (compatibility.status === "matches") {
             excludedForAllergy += 1;
             excludedProducts.push({
@@ -331,7 +327,6 @@ function filterProductsForProfile(items, profileValue) {
         }
         return [{
             ...product,
-            demoData: syntheticDemoLabels,
             allergyCompatibility: allergies.length ? "verified_compatible" : "not_checked",
             ingredientInfoStatus,
             allergenInfoStatus,
@@ -348,7 +343,6 @@ function filterProductsForProfile(items, profileValue) {
             excludedForUnverifiedAllergenData,
             excludedForAvoidedIngredients,
             excludedForFoodType,
-            syntheticDemoProductCount,
             unverifiedIngredientCount,
             incompleteIngredientCount,
             unverifiedAllergenCount,
@@ -360,9 +354,6 @@ function filterProductsForProfile(items, profileValue) {
             ...(allergies.length ? {
                 allergyNotice: "A missing allergen match does not guarantee allergy safety; verify the package label and cross-contact information."
             } : {}),
-            ...(syntheticDemoProductCount ? {
-                demoDataNotice: "Synthetic demo labels are fictional and must not be used for real purchase or allergy-safety decisions."
-            } : {})
         }
     };
 }

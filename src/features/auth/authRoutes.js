@@ -43,18 +43,18 @@ function requestUserAgent(req) {
     return (req.get("User-Agent") || "").slice(0, 500);
 }
 
-export function createAuthRoutes({ getDb, config, allowedOrigin, authService: providedAuthService }) {
+export function createAuthRoutes({ getDb, config, allowedOrigin, authService: providedAuthService, authRateLimit = (_req, _res, next) => next() }) {
     const router = express.Router();
     const authService = providedAuthService || createAuthService({ getDb, config });
     const { requireAuth } = createAuthenticationMiddleware(authService);
     const sameOrigin = createSameOriginMiddleware(allowedOrigin);
 
-    router.post("/register", sameOrigin, asyncRoute(async (req, res) => {
+    router.post("/register", authRateLimit, sameOrigin, asyncRoute(async (req, res) => {
         const user = await authService.register(req.body);
         return res.status(201).json({ user });
     }));
 
-    router.post("/login", sameOrigin, asyncRoute(async (req, res) => {
+    router.post("/login", authRateLimit, sameOrigin, asyncRoute(async (req, res) => {
         const tokens = await authService.login(req.body, requestUserAgent(req));
         setSessionCookies(res, tokens, config, { includeCsrf: true });
         return res.status(200).json({ user: tokens.user, accessExpiresIn: tokens.accessExpiresIn });

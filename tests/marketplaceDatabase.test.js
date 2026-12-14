@@ -33,6 +33,12 @@ function createMemoryDb() {
                     for (const spec of indexes) data.indexes.set(spec.name, spec);
                     return indexes.map((spec) => spec.name);
                 },
+                listIndexes() {
+                    return { toArray: async () => [...data.indexes.values()] };
+                },
+                async dropIndex(name) {
+                    data.indexes.delete(name);
+                },
                 async updateOne(filter, update, options = {}) {
                     const key = filter.seedKey;
                     if (!data.documents.has(key) && options.upsert) {
@@ -100,6 +106,25 @@ test("declares unique constraints and validator requirements for identity and mo
     assert.equal(MARKETPLACE_INDEXES.stocker_assignments.some((entry) => entry.name === "ix_stocker_seller_status"), true);
     assert.equal(MARKETPLACE_INDEXES.seller_ledger.some((entry) => "expireAfterSeconds" in entry), false);
     assert.equal(MARKETPLACE_INDEXES.audit_logs.some((entry) => "expireAfterSeconds" in entry), false);
+});
+
+test("removes a legacy one-active-session index while preserving session records", async () => {
+    const db = createMemoryDb();
+    db.collections.set("sessions", {
+        indexes: new Map([
+            ["uq_sessions_one_active_per_user", { name: "uq_sessions_one_active_per_user", key: { userId: 1 }, unique: true }],
+            ["old_partial_user_active", { name: "old_partial_user_active", key: { userId: 1, active: 1 }, unique: true, partialFilterExpression: { active: true } }]
+        ]),
+        documents: new Map([ ["existing", { userId: "user-1", active: true }] ])
+    });
+
+    await initializeMarketplaceDatabase(db);
+
+    const sessions = db.collections.get("sessions");
+    assert.equal(sessions.indexes.has("uq_sessions_one_active_per_user"), false);
+    assert.equal(sessions.indexes.has("old_partial_user_active"), false);
+    assert.equal(sessions.documents.has("existing"), true);
+    assert.ok(sessions.indexes.has("uq_sessions_token_hash"));
 });
 
 test("catalog seeds upsert only categories and products and honor configured counts", async () => {

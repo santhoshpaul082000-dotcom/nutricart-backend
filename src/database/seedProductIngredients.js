@@ -11,13 +11,15 @@ import {
 dotenv.config();
 
 function parseArgs(args) {
-    const options = { limit: 25, batchSize: 10, dryRun: true, retryFailed: false, onlyMissing: true };
+    const options = { limit: 25, batchSize: 10, dryRun: true, retryFailed: false, onlyMissing: true, resetGeneratedLabels: false };
     for (let index = 0; index < args.length; index += 1) {
         const argument = args[index];
         if (argument === "--limit") options.limit = Number(args[++index]);
         else if (argument === "--batch-size") options.batchSize = Number(args[++index]);
         else if (argument === "--retry-failed") options.retryFailed = true;
         else if (argument === "--only-missing") options.onlyMissing = true;
+        else if (argument === "--all") options.limit = 10000;
+        else if (argument === "--reset-generated") options.resetGeneratedLabels = true;
         else if (argument === "--dry-run") options.dryRun = true;
         else if (argument === "--apply") options.dryRun = false;
         else if (argument === "--backup-file") options.backupFile = args[++index];
@@ -46,6 +48,8 @@ const HELP = [
     "  --batch-size <count>            Products per processing batch (default: 10)",
     "  --retry-failed                  Retry products with a previous failed import",
     "  --only-missing                  Process products missing label data (default)",
+    "  --all                           Scan up to 10,000 catalog products",
+    "  --reset-generated               Rebuild unverified Open Food Facts/demo labels; verified and seller data stay untouched",
     "  --apply                         Apply eligible imports; requires a backup file",
     "  --backup-file <absolute-path>   Exclusive EJSON preimage backup outside the repository",
     "  --help                          Show this help"

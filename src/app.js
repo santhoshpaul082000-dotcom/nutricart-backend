@@ -55,12 +55,13 @@ export function createApp({
     app.use(express.json({ limit: "10kb" }));
     if (typeof getMarketplaceDb === "function" && authConfig?.jwtSecret) {
         const authService = createAuthService({ getDb: getMarketplaceDb, config: authConfig });
-        app.use("/api/auth", createAuthRateLimit({ max: authConfig.rateLimitMax || 10 }));
+        const authRateLimit = createAuthRateLimit({ max: authConfig.rateLimitMax || 10 });
         app.use("/api/auth", createAuthRoutes({
             getDb: getMarketplaceDb,
             config: authConfig,
             allowedOrigin: config.corsOrigin || "http://localhost:5173",
-            authService
+            authService,
+            authRateLimit
         }));
         const sellerRouteOptions = {
             getDb: getMarketplaceDb,

@@ -911,6 +911,9 @@ export function createProductService({ getDb, now = () => new Date() }) {
                 nutrition: nutrition ? {
                     measurementBasis: nutrition.measurementBasis,
                     verificationStatus: nutrition.verificationStatus || "unverified",
+                    source: nutrition.source || null,
+                    sourceUrl: nutrition.sourceUrl || null,
+                    referenceDescription: nutrition.referenceDescription || null,
                     nutrients: nutrition.verificationStatus === "verified" ? nutrition.nutrients : []
                 } : null
             };
@@ -936,6 +939,9 @@ export function createProductService({ getDb, now = () => new Date() }) {
             nutrition: nutrition ? {
                 measurementBasis: nutrition.measurementBasis,
                 verificationStatus: nutrition.verificationStatus || "unverified",
+                source: nutrition.source || null,
+                sourceUrl: nutrition.sourceUrl || null,
+                referenceDescription: nutrition.referenceDescription || null,
                 nutrients: nutrition.verificationStatus === "verified" ? nutrition.nutrients : []
             } : null
         };

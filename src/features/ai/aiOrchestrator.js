@@ -292,6 +292,10 @@ export function createAIOrchestrator({
                 currentConversationId = conversation.id;
             } else {
                 currentConversationId = (await conversationService.createConversation(customerId, cleanMessage.slice(0, 80))).id;
+                await conversationService.saveMessage(customerId, currentConversationId, {
+                    role: "assistant",
+                    content: `Hi ${(user?.displayName || "there").trim().split(/\s+/)[0]}! What snacks would you like to have today?`
+                });
             }
             await conversationService.saveMessage(customerId, currentConversationId, { role: "user", content: cleanMessage });
             context = await conversationService.getRecentContext(customerId, currentConversationId, settings.memory.contextLimit);

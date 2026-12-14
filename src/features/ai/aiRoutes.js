@@ -47,6 +47,11 @@ export function createAIRoutes({ authService, allowedOrigin, aiSettingsService, 
             throw new AIConversationError(409, "Conversation memory is disabled.", "AI_MEMORY_DISABLED");
         }
         const conversation = await aiConversationService.createConversation(req.user.id, req.body?.title);
+        const name = String(req.user.displayName || "there").trim().split(/\s+/)[0];
+        await aiConversationService.saveMessage(req.user.id, conversation.id, {
+            role: "assistant",
+            content: `Hi ${name || "there"}! What snacks would you like to have today?`
+        });
         return res.status(201).json({ conversation });
     }));
     router.get("/conversations/:conversationId", asyncRoute(async (req, res) => {

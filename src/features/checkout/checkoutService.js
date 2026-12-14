@@ -29,6 +29,9 @@ function address(input) {
     if (!/^[A-Z]{2}$/.test(countryCode)) throw new CheckoutError(400, "countryCode must be a two-letter country code.", "INVALID_ADDRESS");
     const phone = text(input.phone, "phone", 5, 30);
     if (!/^[+0-9().\s-]+$/.test(phone)) throw new CheckoutError(400, "phone contains unsupported characters.", "INVALID_ADDRESS");
+    const coordinates = Number.isFinite(input.latitude) && Number.isFinite(input.longitude)
+        && input.latitude >= -90 && input.latitude <= 90 && input.longitude >= -180 && input.longitude <= 180
+        ? { latitude: input.latitude, longitude: input.longitude } : {};
     return {
         recipientName: text(input.recipientName, "recipientName", 2, 120),
         phone,
@@ -36,7 +39,8 @@ function address(input) {
         locality: text(input.locality, "locality", 1, 100),
         region: typeof input.region === "string" ? input.region.trim().slice(0, 100) : "",
         postalCode: typeof input.postalCode === "string" ? input.postalCode.trim().slice(0, 32) : "",
-        countryCode
+        countryCode,
+        ...coordinates
     };
 }
 

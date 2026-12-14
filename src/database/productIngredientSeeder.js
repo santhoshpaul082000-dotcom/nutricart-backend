@@ -346,6 +346,27 @@ function allergenDataMissing(product) {
         && !(Array.isArray(product.allergens) && product.allergens.length);
 }
 
+function resettableGeneratedLabelFields(product) {
+    const fields = {};
+    const generatedProviders = new Set(["open_food_facts", "demo_synthetic"]);
+    if (product.ingredientStatus !== "verified" && generatedProviders.has(product.ingredientLabel?.source?.provider)) {
+        fields.ingredientLabel = "";
+        fields.ingredientStatus = "";
+    }
+    if (product.allergenStatus !== "verified" && generatedProviders.has(product.allergenLabel?.source?.provider)) {
+        fields.allergenLabel = "";
+        fields.allergens = "";
+        fields.allergenStatus = "";
+    }
+    return fields;
+}
+
+function withoutResettableGeneratedLabels(product, unset) {
+    const result = { ...product };
+    for (const field of Object.keys(unset)) delete result[field];
+    return result;
+}
+
 function sameLabel(current, next) {
     if (!current || !next) return false;
     const withoutFetchTime = (label) => ({
@@ -381,6 +402,7 @@ export async function seedProductIngredients(db, {
     batchSize = 10,
     retryFailed = false,
     onlyMissing = true,
+    resetGeneratedLabels = false,
     sourceClient = createOpenFoodFactsClient(),
     now = () => new Date(),
     writeBackup
@@ -391,9 +413,12 @@ export async function seedProductIngredients(db, {
     const productsCollection = db.collection("products");
     const totalProducts = await productsCollection.countDocuments({});
     const allProducts = await productsCollection.find({}).sort({ _id: 1 }).toArray();
+    const resetFieldsById = new Map();
     const eligible = allProducts.filter((product) => {
         if (retryFailed) return product.ingredientSeedState?.status === "failed";
-        return !onlyMissing || ingredientDataMissing(product) || allergenDataMissing(product);
+        const resetFields = resetGeneratedLabels ? resettableGeneratedLabelFields(product) : {};
+        resetFieldsById.set(String(product._id), resetFields);
+        return !onlyMissing || ingredientDataMissing(product) || allergenDataMissing(product) || Object.keys(resetFields).length > 0;
     });
     const candidates = eligible.slice(0, limit);
     const variants = candidates.length
@@ -424,6 +449,8 @@ export async function seedProductIngredients(db, {
         skipped: 0,
         failed: 0,
         preservedVerifiedRecords: 0,
+        wouldResetGeneratedLabelProducts: 0,
+        resetGeneratedLabelProducts: 0,
         wouldUpdate: 0,
         imported: 0,
         sourceDistribution: {},
@@ -439,11 +466,18 @@ export async function seedProductIngredients(db, {
         const batch = candidates.slice(offset, offset + batchSize);
         for (const product of batch) {
             const productVariants = variantsByProduct.get(String(product._id)) || [];
+            const unset = resetFieldsById.get(String(product._id)) || {};
+            const sourceProduct = Object.keys(unset).length ? withoutResettableGeneratedLabels(product, unset) : product;
             try {
                 const result = await sourceClient.findForProduct(product, productVariants);
                 if (!result?.record) {
                     report.skipped += 1;
                     increment(report.skippedReasons, result?.reason || "no_match");
+                    if (Object.keys(unset).length) {
+                        changes.push({ product, set: { updatedAt: timestamp }, unset, resetGeneratedLabels: true });
+                        report.wouldUpdate += 1;
+                        report.wouldResetGeneratedLabelProducts += 1;
+                    }
                     continue;
                 }
                 const parsed = parseOpenFoodFactsRecord(result.record, timestamp);
@@ -451,36 +485,41 @@ export async function seedProductIngredients(db, {
                 increment(report.sourceDistribution, parsed.source.provider);
                 const set = {};
 
-                if (ingredientDataMissing(product)) {
+                if (ingredientDataMissing(sourceProduct)) {
                     set.ingredientLabel = parsed.ingredientLabel;
                     set.ingredientStatus = parsed.ingredientStatus;
                     if (parsed.hasIngredientData) report.wouldImportIngredients += 1;
                 }
-                if (allergenDataMissing(product)) {
+                if (allergenDataMissing(sourceProduct)) {
                     set.allergenLabel = parsed.allergenLabel;
                     set.allergens = parsed.allergens;
                     set.allergenStatus = parsed.allergenStatus;
                     if (parsed.hasAllergenData) report.wouldImportAllergenInformation += 1;
                 }
-                if (set.ingredientLabel && sameLabel(product.ingredientLabel, set.ingredientLabel)) {
+                if (set.ingredientLabel && sameLabel(sourceProduct.ingredientLabel, set.ingredientLabel)) {
                     delete set.ingredientLabel;
                     delete set.ingredientStatus;
                 }
-                if (set.allergenLabel && sameLabel(product.allergenLabel, set.allergenLabel)) {
+                if (set.allergenLabel && sameLabel(sourceProduct.allergenLabel, set.allergenLabel)) {
                     delete set.allergenLabel;
                     delete set.allergenStatus;
                 }
 
-                if (Object.keys(set).length) {
+                for (const field of Object.keys(set)) delete unset[field];
+
+                if (Object.keys(set).length || Object.keys(unset).length) {
                     set.updatedAt = timestamp;
                     changes.push({
                         product,
                         set,
+                        unset,
+                        resetGeneratedLabels: Object.keys(unset).length > 0,
                         importsIngredients: Boolean(set.ingredientLabel && parsed.hasIngredientData),
                         importsAllergens: Boolean(set.allergenLabel && parsed.hasAllergenData)
                     });
                     report.wouldUpdate += 1;
-                    report.preview.push(labelPreview(product, parsed, result.match));
+                    if (Object.keys(unset).length) report.wouldResetGeneratedLabelProducts += 1;
+                    report.preview.push({ ...labelPreview(product, parsed, result.match), resetFields: Object.keys(unset) });
                 } else {
                     report.skipped += 1;
                     increment(report.skippedReasons, "existing_data_preserved");
@@ -505,10 +544,10 @@ export async function seedProductIngredients(db, {
             createdAt: timestamp,
             products: [...changes, ...failedProducts.map((item) => ({ product: item.product }))].map(({ product }) => product)
         });
-        for (const { product, set } of changes) {
+        for (const { product, set, unset = {} } of changes) {
             await productsCollection.updateOne(
                 { _id: product._id },
-                { $set: set, $unset: { ingredientSeedState: "" } }
+                { $set: set, $unset: { ...unset, ingredientSeedState: "" } }
             );
         }
         for (const { product, code } of failedProducts) {
@@ -517,6 +556,7 @@ export async function seedProductIngredients(db, {
             });
         }
         report.imported = changes.length;
+        report.resetGeneratedLabelProducts = changes.filter((change) => change.resetGeneratedLabels).length;
         report.productsWithImportedIngredients = changes.filter((change) => change.importsIngredients).length;
         report.productsWithAllergenInformation = changes.filter((change) => change.importsAllergens).length;
     }

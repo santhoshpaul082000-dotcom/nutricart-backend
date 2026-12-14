@@ -144,6 +144,19 @@ export function createCartService({ getDb, now = () => new Date() }) {
             try {
                 const details = await getEligibleCartVariant(db, item.productId, item.variantId);
                 const availability = await inventory.getVariantAvailability(item.variantId, details.variant.sellerId);
+                const [variantNutrition, productNutrition] = await Promise.all([
+                    db.collection("product_nutrition").findOne({ productId: details.product._id, variantId: details.variant._id }),
+                    db.collection("product_nutrition").findOne({ productId: details.product._id, variantId: { $exists: false } })
+                ]);
+                const nutritionRecord = variantNutrition || productNutrition;
+                const nutrition = nutritionRecord?.verificationStatus === "verified"
+                    ? {
+                        measurementBasis: nutritionRecord.measurementBasis,
+                        serving: nutritionRecord.serving || null,
+                        facts: nutritionRecord.facts || {},
+                        nutrients: nutritionRecord.nutrients || []
+                    }
+                    : null;
                 let availabilityStatus = "available";
                 let availabilityReason = "";
                 if (availability.availableQuantity === 0) {
@@ -168,7 +181,16 @@ export function createCartService({ getDb, now = () => new Date() }) {
                     sellerId: String(details.variant.sellerId),
                     availabilityStatus,
                     availabilityReason,
-                    product: { id: String(details.product._id), name: details.product.title, brand: details.product.brand || "", images: details.product.images || [] },
+                    product: {
+                        id: String(details.product._id),
+                        name: details.product.title,
+                        brand: details.product.brand || "",
+                        images: details.product.images || [],
+                        netQuantity: details.product.netQuantity || null,
+                        servingSize: details.product.servingSize || null,
+                        servingsPerPack: details.product.servingsPerPack ?? null,
+                        nutrition
+                    },
                     variant: { id: String(details.variant._id), name: details.variant.name || "", sku: details.variant.sku, attributes: details.variant.attributes || {} },
                     seller: { id: String(details.seller._id), companyName: details.seller.companyName },
                     currentPricing: {

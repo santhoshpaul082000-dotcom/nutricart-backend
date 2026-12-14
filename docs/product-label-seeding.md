@@ -16,11 +16,15 @@ Automated matching accepts an exact GTIN, or an exact brand, normalized product 
 
 Open Food Facts records remain `unverified`; a missing label remains `incomplete`. Empty allergen data is never interpreted as an allergen-free declaration. Existing ingredient references, non-empty allergen declarations, and verified records are preserved.
 
+For a full-catalog generated-label rebuild, preview with `npm run db:seed:product-labels -- --all --reset-generated --dry-run`. After reviewing the report, apply with `npm run db:seed:product-labels -- --all --reset-generated --apply --backup-file "<absolute-path-outside-the-repository>"`. `--all` scans up to 10,000 records per run; repeat for larger catalogs. This resets only unverified Open Food Facts and synthetic demo label fields. Product records, seller-provided labels, and verified label records are preserved. If no reliable source match is found, the generated fields are cleared after backup and the product remains incomplete. Imported source matches remain unverified until administrator review.
+
 Options:
 
 - `--limit <count>`: maximum products to inspect (default 25).
 - `--batch-size <count>`: products per processing batch (default 10).
 - `--only-missing`: only inspect products missing ingredient or allergen data (default).
+- `--all`: scan up to 10,000 products rather than the default 25.
+- `--reset-generated`: rebuild unverified Open Food Facts and synthetic demo labels while preserving verified and seller-provided data.
 - `--retry-failed`: retry products recorded with a previous failed import.
 - `--dry-run`: preview only (default).
 - `--apply --backup-file <absolute-path>`: explicitly apply changes after writing a durable Extended JSON preimage backup outside the repository. `--apply` without a backup path is rejected.

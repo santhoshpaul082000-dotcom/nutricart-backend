@@ -12,7 +12,6 @@
     "db:seed:images": "node src/database/seedProductImages.js",
     "db:seed:product-labels": "node src/database/seedProductIngredients.js",
     "db:seed:demo-labels": "node src/database/seedDemoProductLabels.js",
-    "db:seed:demo-catalog-labels": "node src/database/seedDemoCatalogLabels.js",
     "db:seed:demo-catalog-labels": "node src/database/seedDemoCatalogLabels.js"
   },
   "keywords": [],

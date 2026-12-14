@@ -204,13 +204,32 @@ test("logs in, sets auth cookies, and authenticates both /me and the buyer cart"
     assert.equal((await request("/api/auth/me", { cookies: tampered })).status, 401);
 });
 
-test("separate logins keep their own active sessions until revoked", async () => {
+test("separate logins remain active and ordinary logout revokes only its session", async () => {
     const first = cookiesFrom(await login("buyer@example.com"));
     const second = cookiesFrom(await login("buyer@example.com"));
     assert.equal((await request("/api/auth/me", { cookies: first })).status, 200);
     assert.equal((await request("/api/auth/me", { cookies: second })).status, 200);
-    assert.equal((await request("/api/auth/logout-all", { method: "POST", cookies: second, csrf: second[CSRF_COOKIE] })).status, 204);
+    assert.equal((await request("/api/cart", { cookies: first })).status, 200);
+    assert.equal((await request("/api/cart", { cookies: second })).status, 200);
+    assert.equal((await request("/api/auth/logout", { method: "POST", cookies: first, csrf: first[CSRF_COOKIE] })).status, 204);
     assert.equal((await request("/api/auth/me", { cookies: first })).status, 401);
+    assert.equal((await request("/api/auth/me", { cookies: second })).status, 200);
+    assert.equal((await request("/api/auth/logout-all", { method: "POST", cookies: second, csrf: second[CSRF_COOKIE] })).status, 204);
+    assert.equal((await request("/api/auth/me", { cookies: second })).status, 401);
+});
+
+test("session expiration and refresh are scoped to one login", async () => {
+    const service = createAuthService({ getDb: async () => database, config: authConfig });
+    const user = await database.collection("users").findOne({ emailNormalized: "buyer@example.com" });
+    const first = await service.login({ email: user.emailNormalized, password: "correct horse battery" });
+    const second = await service.login({ email: user.emailNormalized, password: "correct horse battery" });
+    const firstSession = database.stores.get("sessions").find((entry) => entry._id.equals(first.sessionId));
+    firstSession.expiresAt = new Date(Date.now() - 1);
+
+    await assert.rejects(service.refresh(first.refreshToken), { status: 401 });
+    assert.ok(await service.authenticate(second.accessToken));
+    const refreshedSecond = await service.refresh(second.refreshToken);
+    assert.ok(await service.authenticate(refreshedSecond.accessToken));
 });
 
 test("rotates refresh tokens and detects stale-token reuse", async () => {
@@ -237,8 +256,10 @@ test("rotates refresh tokens and detects stale-token reuse", async () => {
 
     const service = createAuthService({ getDb: async () => database, config: authConfig, now: () => new Date(Date.now() + 10_000) });
     await assert.rejects(service.refresh(initialCookies[REFRESH_COOKIE]), { status: 401 });
-    const activeSession = database.stores.get("sessions").find((session) => session.userId.toString() === database.stores.get("users")[0]._id.toString() && session.active);
-    assert.equal(activeSession, undefined);
+    const revokedSession = database.stores.get("sessions").find((session) => session._id.equals(JSON.parse(Buffer.from(rotatedCookies[ACCESS_COOKIE].split(".")[1], "base64url").toString("utf8")).sid));
+    assert.equal(revokedSession.active, false);
+    assert.equal(revokedSession.revocationReason, "refresh_token_reuse");
+    assert.ok(database.stores.get("sessions").some((session) => session.userId.equals(revokedSession.userId) && session.active));
 });
 
 test("requires CSRF and the configured origin for cookie-authenticated mutations", async () => {
