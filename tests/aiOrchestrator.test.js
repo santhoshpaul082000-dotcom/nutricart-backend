@@ -63,6 +63,64 @@ test("returns a normal Gemini text response without entering the tool loop", asy
     assert.equal(result.response.text, "I can help find options.");
 });
 
+test("applies global NutriCart conversation and catalogue rules to model prompts", async () => {
+    let systemPrompt = "";
+    const model = {
+        bindTools() { return this; },
+        async invoke(messages) {
+            systemPrompt = messages[0].content;
+            return { content: "That's outside my scope.", tool_calls: [] };
+        }
+    };
+    await allergyChat(createToolLoopHarness({ model, tools: [] }));
+    assert.match(systemPrompt, /Use relevant conversation history/);
+    assert.match(systemPrompt, /recommend at most two actual catalogue products/);
+    assert.match(systemPrompt, /Never expose product or variant IDs/);
+});
+
+test("limits structured recommendation cards to two live catalogue products", async () => {
+    let modelCalls = 0;
+    const model = {
+        bindTools() { return this; },
+        async invoke() {
+            modelCalls += 1;
+            return modelCalls === 1
+                ? { content: "", tool_calls: [{ id: "recommend-call", name: "searchProducts", args: { query: "snacks" } }] }
+                : { content: "Here are two matching options.", tool_calls: [] };
+        }
+    };
+    const products = ["Oat bar", "Roasted chickpeas", "Seed crackers"].map((name, index) => ({
+        id: `catalog-${index}`,
+        name
+    }));
+    const settings = defaultAISettings({ LLM_MODEL: "gemini-test" });
+    settings.memory.enabled = false;
+    const tool = { name: "searchProducts", invoke: async () => ({ items: products }) };
+    const orchestrator = createAIOrchestrator({
+        settingsService: { getSettings: async () => settings },
+        conversationService: conversationServiceThatMustNotBeUsed(),
+        agentRegistry: createAgentRegistry(),
+        toolRegistry: {
+            getNutritionProfile: async () => null,
+            createLangChainTools: async (_agent, _settings, _context, results) => [{
+                ...tool,
+                async invoke(args) {
+                    const output = await tool.invoke(args);
+                    results.push({ toolId: tool.name, output });
+                    return output;
+                }
+            }]
+        },
+        modelFactory: () => model
+    });
+    const result = await orchestrator.chat({
+        customerId: new ObjectId().toHexString(),
+        user: { roles: ["BUYER"], permissions: [] },
+        message: "Recommend snack options."
+    });
+    assert.deepEqual(result.response.metadata.products.map((product) => product.name), ["Oat bar", "Roasted chickpeas"]);
+});
+
 test("returns an explicit preference-selector UI type only for a snack recommendation request", async () => {
     const model = {
         bindTools() { return this; },
