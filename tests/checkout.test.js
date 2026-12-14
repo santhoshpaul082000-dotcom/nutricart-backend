@@ -163,7 +163,30 @@ test("cancellation and expiry release reserved stock exactly once", async () => 
     assert.equal(expiring.db.stores.get("orders")[0].status, "cancelled");
 });
 
+test("lists only the authenticated buyer's orders with bounded pagination", async () => {
+    const data = await fixture();
+    const service = serviceFor(data);
+    await service.completeCheckout(String(data.buyer), checkoutBody, "history-key-001");
+    const anotherBuyerId = new ObjectId();
+    const otherOrder = { ...data.db.stores.get("orders")[0], _id: new ObjectId(), buyerId: anotherBuyerId, orderNumber: "NC-OTHER" };
+    await data.db.collection("orders").insertOne(otherOrder);
+
+    const firstPage = await service.listCheckouts(String(data.buyer), { page: 1, limit: 1 });
+    assert.equal(firstPage.total, 1);
+    assert.equal(firstPage.items.length, 1);
+    assert.equal(firstPage.items[0].paymentStatus, "pending");
+    assert.equal(firstPage.hasMore, false);
+    await assert.rejects(service.listCheckouts(String(data.buyer), { page: 0 }), { status: 400, code: "INVALID_PAGINATION" });
+});
+
 test("checkout routes require buyer auth and CSRF for mutations", async () => {
+    const unauthenticatedOrders = await fetch(`${baseUrl}/api/checkout`);
+    assert.equal(unauthenticatedOrders.status, 401);
+    const sellerOrders = await fetch(`${baseUrl}/api/checkout`, { headers: { Cookie: `${ACCESS_COOKIE}=seller` } });
+    assert.equal(sellerOrders.status, 403);
+    const buyerOrders = await fetch(`${baseUrl}/api/checkout`, { headers: { Cookie: `${ACCESS_COOKIE}=buyer` } });
+    assert.equal(buyerOrders.status, 200);
+    assert.equal((await buyerOrders.json()).orders.total, 0);
     const unauthenticated = await fetch(`${baseUrl}/api/checkout`, { method: "POST" });
     assert.equal(unauthenticated.status, 401);
     const seller = await fetch(`${baseUrl}/api/checkout`, { method: "POST", headers: { Cookie: `${ACCESS_COOKIE}=seller` } });

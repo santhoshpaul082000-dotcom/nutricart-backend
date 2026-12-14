@@ -29,6 +29,209 @@ function conversationServiceThatMustNotBeUsed() {
     });
 }
 
+function createToolLoopHarness({ model, tools }) {
+    const settings = defaultAISettings({ LLM_MODEL: "gemini-test" });
+    settings.memory.enabled = false;
+    return createAIOrchestrator({
+        settingsService: { getSettings: async () => settings },
+        conversationService: conversationServiceThatMustNotBeUsed(),
+        agentRegistry: createAgentRegistry(),
+        toolRegistry: {
+            getNutritionProfile: async () => null,
+            createLangChainTools: async () => tools
+        },
+        modelFactory: () => model
+    });
+}
+
+function allergyChat(orchestrator) {
+    return orchestrator.chat({
+        customerId: new ObjectId().toHexString(),
+        user: { roles: ["BUYER"], permissions: [] },
+        message: "I have a peanut allergy. Find safe snack options."
+    });
+}
+
+test("returns a normal Gemini text response without entering the tool loop", async () => {
+    let calls = 0;
+    const model = {
+        bindTools() { return this; },
+        async invoke() { calls += 1; return { content: "I can help find options.", tool_calls: [] }; }
+    };
+    const result = await allergyChat(createToolLoopHarness({ model, tools: [] }));
+    assert.equal(calls, 1);
+    assert.equal(result.response.text, "I can help find options.");
+});
+
+test("returns an explicit preference-selector UI type only for a snack recommendation request", async () => {
+    const model = {
+        bindTools() { return this; },
+        async invoke() { return { content: "[[UI:preference_selector]]Choose what matters for your snack." }; }
+    };
+    const result = await createToolLoopHarness({ model, tools: [] }).chat({
+        customerId: new ObjectId().toHexString(),
+        user: { roles: ["BUYER"], permissions: [] },
+        message: "Recommend a few snacks."
+    });
+    assert.equal(result.response.messageType, "preference_selector");
+    assert.equal(result.response.text, "Choose what matters for your snack.");
+});
+
+test("does not show the preference-selector UI for a normal comparison follow-up", async () => {
+    const model = {
+        bindTools() { return this; },
+        async invoke() { return { content: "[[UI:preference_selector]]Which one is sweeter?" }; }
+    };
+    const result = await createToolLoopHarness({ model, tools: [] }).chat({
+        customerId: new ObjectId().toHexString(),
+        user: { roles: ["BUYER"], permissions: [] },
+        message: "Compare these snacks. Which one tastes better?"
+    });
+    assert.equal(result.response.messageType, "text");
+    assert.equal(result.response.text, "Which one is sweeter?");
+});
+
+test("routes selector submissions to Product Suggestion while keeping saved allergy context", async () => {
+    let selectedAgent;
+    const model = {
+        bindTools() { return this; },
+        async invoke() { return { content: "[[UI:preference_selector]]Choose what matters for your snack.", tool_calls: [] }; }
+    };
+    const settings = defaultAISettings({ LLM_MODEL: "gemini-test" });
+    settings.memory.enabled = false;
+    const orchestrator = createAIOrchestrator({
+        settingsService: { getSettings: async () => settings },
+        conversationService: conversationServiceThatMustNotBeUsed(),
+        agentRegistry: createAgentRegistry(),
+        toolRegistry: {
+            getNutritionProfile: async () => ({ nutritionProfile: { allergies: ["Peanuts"] } }),
+            createLangChainTools: async (agentId) => { selectedAgent = agentId; return []; }
+        },
+        modelFactory: () => model
+    });
+    const result = await orchestrator.chat({
+        customerId: new ObjectId().toHexString(),
+        user: { roles: ["BUYER"], permissions: [] },
+        message: "Recommend high-protein snacks; allergies: peanuts.",
+        preferenceSubmission: true
+    });
+    assert.equal(selectedAgent, "productSuggestion");
+    assert.deepEqual(result.agentsUsed, ["productSuggestion"]);
+    assert.equal(result.response.messageType, "text");
+});
+
+test("executes a Gemini content-block functionCall and returns the follow-up text", async () => {
+    let modelCalls = 0;
+    let receivedArgs;
+    const model = {
+        bindTools() { return this; },
+        async invoke(messages) {
+            modelCalls += 1;
+            if (modelCalls === 1) return { content: [{ type: "functionCall", functionCall: { name: "searchProducts", args: { query: "oat snack" } } }] };
+            const toolMessage = messages.find((message) => message._getType?.() === "tool" && message.name === "searchProducts");
+            assert.ok(toolMessage?.tool_call_id);
+            return { content: "I found a snack option.", tool_calls: [] };
+        }
+    };
+    const tool = { name: "searchProducts", invoke: async (args) => { receivedArgs = args; return JSON.stringify([{ name: "Oat snack" }]); } };
+    const result = await allergyChat(createToolLoopHarness({ model, tools: [tool] }));
+    assert.deepEqual(receivedArgs, { query: "oat snack" });
+    assert.equal(result.response.text, "I found a snack option.");
+});
+
+test("executes parallel and sequential Gemini function calls with matching tool-call IDs", async () => {
+    let modelCalls = 0;
+    const executions = [];
+    const model = {
+        bindTools() { return this; },
+        async invoke(messages) {
+            modelCalls += 1;
+            if (modelCalls === 1) return { content: [
+                { functionCall: { name: "searchProducts", args: { query: "oats" }, id: "gemini-search" } },
+                { functionCall: { name: "getCustomerPreferences", args: {}, id: "gemini-profile" } },
+                { functionCall: { name: "getProductDetails", args: { productId: "product-1" }, id: "gemini-product" } }
+            ] };
+            if (modelCalls === 2) {
+                const toolMessages = messages.filter((message) => message._getType?.() === "tool");
+                assert.deepEqual(toolMessages.map((message) => message.tool_call_id), ["gemini-search", "gemini-profile", "gemini-product"]);
+                return { content: [{ type: "functionCall", functionCall: { name: "recommendProducts", args: { limit: 2 }, id: "gemini-recommend" } }] };
+            }
+            assert.ok(messages.some((message) => message._getType?.() === "tool" && message.tool_call_id === "gemini-recommend"));
+            return { content: "Here are two options.", tool_calls: [] };
+        }
+    };
+    const tools = ["searchProducts", "getCustomerPreferences", "getProductDetails", "recommendProducts"].map((name) => ({
+        name,
+        invoke: async (args) => { executions.push({ name, args }); return { name, ok: true }; }
+    }));
+    const result = await allergyChat(createToolLoopHarness({ model, tools }));
+    assert.equal(executions.length, 4);
+    assert.deepEqual(executions.map(({ name }) => name), ["searchProducts", "getCustomerPreferences", "getProductDetails", "recommendProducts"]);
+    assert.equal(result.response.text, "Here are two options.");
+});
+
+test("returns tool failures to Gemini so it can answer without losing the turn", async () => {
+    let modelCalls = 0;
+    const model = {
+        bindTools() { return this; },
+        async invoke(messages) {
+            modelCalls += 1;
+            if (modelCalls === 1) return { content: [{ type: "functionCall", functionCall: { name: "searchProducts", args: { query: "snack" }, id: "failed-call" } }] };
+            const toolMessage = messages.find((message) => message._getType?.() === "tool");
+            assert.match(toolMessage.content, /TOOL_EXECUTION_FAILED/);
+            return { content: "I could not load products right now.", tool_calls: [] };
+        }
+    };
+    const result = await allergyChat(createToolLoopHarness({
+        model,
+        tools: [{ name: "searchProducts", invoke: async () => { throw Object.assign(new Error("private detail"), { code: "TOOL_EXECUTION_FAILED" }); } }]
+    }));
+    assert.equal(result.response.text, "I could not load products right now.");
+});
+
+test("caps repeated function calls and asks Gemini for a final answer", async () => {
+    let modelCalls = 0;
+    let toolCalls = 0;
+    const model = {
+        bindTools() { return this; },
+        async invoke(messages) {
+            modelCalls += 1;
+            if (modelCalls <= 3) {
+                return { content: [{ type: "functionCall", functionCall: { name: "searchProducts", args: { query: "snack" }, id: `call-${modelCalls}` } }] };
+            }
+            assert.equal(messages[0]._getType(), "system");
+            assert.equal(messages.filter((message) => message._getType?.() === "system").length, 1);
+            assert.equal(messages.filter((message) => message._getType?.() === "tool").length, 0);
+            assert.match(messages[0].content, /tool-call limit has been reached/i);
+            return { content: "I could not find a safe match in the available results.", tool_calls: [] };
+        }
+    };
+    const result = await allergyChat(createToolLoopHarness({
+        model,
+        tools: [{ name: "searchProducts", invoke: async () => { toolCalls += 1; return "[]"; } }]
+    }));
+    assert.equal(modelCalls, 4);
+    assert.equal(toolCalls, 3);
+    assert.equal(result.response.text, "I could not find a safe match in the available results.");
+});
+
+test("returns a safe text fallback if Gemini keeps returning calls after finalization", async () => {
+    let modelCalls = 0;
+    const model = {
+        bindTools() { return this; },
+        async invoke() {
+            modelCalls += 1;
+            return { content: [{ type: "functionCall", functionCall: { name: "searchProducts", args: { query: "snack" }, id: `call-${modelCalls}` } }] };
+        }
+    };
+    const result = await allergyChat(createToolLoopHarness({
+        model,
+        tools: [{ name: "searchProducts", invoke: async () => "[]" }]
+    }));
+    assert.equal(modelCalls, 4);
+    assert.equal(result.response.text, "I checked the available information, but couldn't complete a recommendation. Please try again.");
+});
+
 test("greets the authenticated buyer by their saved display name", async () => {
     const settings = defaultAISettings({ LLM_MODEL: "gemini-test" });
     settings.memory.enabled = false;
@@ -225,6 +428,62 @@ test("uses the current saved nutrition profile instead of asking for known prefe
     assert.match(promptMessages[1].content, /"age":30/);
     assert.match(promptMessages[1].content, /"allergies":\["Peanuts"\]/);
     assert.match(promptMessages[0].content, /without asking them to repeat known values/);
+});
+
+test("uses recent conversation to route and answer an ambiguous follow-up", async () => {
+    const settings = defaultAISettings({ LLM_MODEL: "gemini-test" });
+    settings.memory.enabled = true;
+    settings.memory.summarizationEnabled = false;
+    let selectedAgentPrompt = "";
+    let answerPrompt = [];
+    let mainModelCall = 0;
+    const orchestrator = createAIOrchestrator({
+        settingsService: { getSettings: async () => settings },
+        conversationService: {
+            getConversation: async (_customerId, id) => ({ id }),
+            saveMessage: async () => {},
+            getRecentContext: async () => ({
+                summary: "The customer is choosing between two snacks.",
+                messages: [
+                    { role: "user", content: "Recommend snacks for an evening snack." },
+                    { role: "assistant", content: "The NutriCart oat bar has a mild taste; the seed mix is more savory." },
+                    { role: "user", content: "Which one tastes better?" }
+                ]
+            })
+        },
+        agentRegistry: createAgentRegistry(),
+        toolRegistry: {
+            getNutritionProfile: async () => null,
+            createLangChainTools: async () => []
+        },
+        modelFactory: ({ maxTokens }) => maxTokens === 32
+            ? {
+                async invoke(messages) {
+                    selectedAgentPrompt = messages.map((entry) => entry.content).join("\n");
+                    return { content: "productSuggestion" };
+                }
+            }
+            : {
+                async invoke(messages) {
+                    mainModelCall += 1;
+                    answerPrompt = messages;
+                    return { content: "The oat bar should taste milder; the seed mix is more savory.", tool_calls: [] };
+                }
+            }
+    });
+
+    const result = await orchestrator.chat({
+        customerId: new ObjectId().toHexString(),
+        user: { roles: ["BUYER"], permissions: [] },
+        conversationId: "conversation-context",
+        message: "Which one tastes better?"
+    });
+
+    assert.match(selectedAgentPrompt, /NutriCart oat bar/);
+    assert.equal(mainModelCall, 1);
+    assert.ok(answerPrompt.some((entry) => String(entry.content).includes("Which one tastes better?")));
+    assert.deepEqual(result.agentsUsed, ["productSuggestion"]);
+    assert.equal(result.response.text, "The oat bar should taste milder; the seed mix is more savory.");
 });
 
 test("returns a structured comparison table from real product tool results", async () => {

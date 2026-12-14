@@ -164,6 +164,38 @@ test("registers optional nutrition preferences and lets only the signed-in custo
     assert.equal(forgedMetadata.status, 400);
 });
 
+test("contact profile autofill data and saved delivery addresses are private and validated", async () => {
+    await register("contact-profile@example.com");
+    const cookies = cookiesFrom(await login("contact-profile@example.com"));
+    const initial = await request("/api/auth/contact-profile", { cookies });
+    assert.equal(initial.status, 200);
+    assert.deepEqual((await initial.json()).contactProfile, {
+        displayName: "Test Buyer", email: "contact-profile@example.com", phone: "", addresses: []
+    });
+
+    const address = {
+        recipientName: "Test Buyer", phone: "+1 555 123 4567", addressLines: ["10 Main Street"],
+        locality: "Toronto", region: "ON", postalCode: "M5V 2T6", countryCode: "CA", latitude: 43.64, longitude: -79.38
+    };
+    const saved = await request("/api/auth/contact-profile", {
+        method: "PATCH", cookies, csrf: cookies[CSRF_COOKIE], body: { contactProfile: { phone: address.phone, address } }
+    });
+    assert.equal(saved.status, 200);
+    const savedProfile = (await saved.json()).contactProfile;
+    assert.equal(savedProfile.phone, address.phone);
+    assert.equal(savedProfile.addresses.length, 1);
+    assert.equal(savedProfile.addresses[0].locality, "Toronto");
+    assert.equal(savedProfile.addresses[0].latitude, 43.64);
+
+    const reread = await request("/api/auth/contact-profile", { cookies });
+    assert.equal((await reread.json()).contactProfile.addresses[0].id, savedProfile.addresses[0].id);
+    const invalid = await request("/api/auth/contact-profile", {
+        method: "PATCH", cookies, csrf: cookies[CSRF_COOKIE], body: { contactProfile: { address: { ...address, countryCode: "Canada" } } }
+    });
+    assert.equal(invalid.status, 400);
+    assert.equal((await request("/api/auth/contact-profile")).status, 401);
+});
+
 test("rejects invalid credentials without revealing whether the account exists", async () => {
     const unknown = await login("unknown@example.com", "incorrect password");
     const wrongPassword = await login("buyer@example.com", "incorrect password");

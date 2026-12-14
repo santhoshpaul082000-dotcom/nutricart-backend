@@ -36,6 +36,7 @@ async function main() {
             apiKey: process.env.GOOGLE_API_KEY,
             temperature: 0
         });
+        console.log("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
 
         // 4. Call RAG Search Pipeline
         await searchDocuments({

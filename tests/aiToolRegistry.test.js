@@ -116,10 +116,9 @@ test("allergy profiles only receive verified label matches and exclude allergens
     assert.deepEqual(result.items.map((product) => product.name), ["Plain Oat Snack"]);
     assert.deepEqual(result.personalization, {
         excludedForAllergy: 2,
-        excludedForUnverifiedAllergenData: 2,
+        excludedForUnverifiedAllergenData: 1,
         excludedForAvoidedIngredients: 1,
         excludedForFoodType: 0,
-        syntheticDemoProductCount: 1,
         unverifiedIngredientCount: 0,
         incompleteIngredientCount: 0,
         unverifiedAllergenCount: 0,
@@ -156,17 +155,9 @@ test("allergy profiles only receive verified label matches and exclude allergens
                 reason: "Ingredient and allergen data are not both verified, so this product cannot be recommended for a customer with a declared allergy.",
                 ingredientStatus: "incomplete",
                 allergenStatus: "incomplete"
-            },
-            {
-                productId: products[5].id,
-                productName: "DEMO Synthetic Oat Snack",
-                reason: "Ingredient and allergen data are not both verified, so this product cannot be recommended for a customer with a declared allergy.",
-                ingredientStatus: "unverified",
-                allergenStatus: "unverified"
             }
         ],
-        allergyNotice: "A missing allergen match does not guarantee allergy safety; verify the package label and cross-contact information.",
-        demoDataNotice: "Synthetic demo labels are fictional and must not be used for real purchase or allergy-safety decisions."
+        allergyNotice: "A missing allergen match does not guarantee allergy safety; verify the package label and cross-contact information."
     });
 });
 

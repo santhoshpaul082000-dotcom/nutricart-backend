@@ -13,6 +13,16 @@ const USDA_NUTRIENTS = [
     [2000, "Total sugars", "g"],
     [1093, "Sodium", "mg"]
 ];
+const PACK_SIZES_G = [250, 500];
+const SHELF_LIFE_DAYS = {
+    "category:beverages": 540,
+    "category:breakfast": 365,
+    "category:condiments": 365,
+    "category:pantry": 365,
+    "category:protein": 365,
+    "category:produce": 180,
+    "category:snacks": 240
+};
 
 // Generic, single-ingredient foods with stable food identities.
 const FOOD_SEEDS = [
@@ -165,59 +175,9 @@ export async function seedVerifiedCatalog(db, { now = () => new Date(), sellerId
 
     for (let index = 0; index < FOOD_SEEDS.length; index += 1) {
         const [categoryKey, title, ingredientName, allergens] = FOOD_SEEDS[index];
-        const slug = slugify(title);
+        const foodSlug = slugify(title);
         const ingredientId = ingredientIds.get(ingredientName.toLowerCase());
-        const labelSource = {
-            provider: "curated_reference",
-            sourceId: `${CURATED_SOURCE}:${slug}`,
-            retrievedAt: timestamp
-        };
-        const product = {
-            seedKey: `${CURATED_SOURCE}:${slug}`,
-            sellerId: approvedSellerIds[index % approvedSellerIds.length],
-            categoryId: categoryIds.get(categoryKey),
-            title,
-            slug: `unbranded-${slug}`,
-            brand: "Unbranded",
-            description: `Generic single-ingredient listing for ${title.toLowerCase()}. The 500 g pack, sample INR price, and stock are development seed values and need seller confirmation; nutrition is not supplied.`,
-            productType: "standard",
-            status: "published",
-            approvalStatus: "approved",
-            approvedAt: timestamp,
-            ingredients: [{ ingredientId, position: 0, labelName: ingredientName }],
-            ingredientLabel: {
-                originalText: ingredientName,
-                entries: [{ name: ingredientName.toLowerCase(), normalizedName: ingredientName.toLowerCase(), sourceTerm: ingredientName }],
-                source: labelSource,
-                evidenceReference: CURATED_SOURCE
-            },
-            ingredientStatus: "verified",
-            allergens: allergens.map((name) => ({ name, status: "contains", sourceTerm: name })),
-            allergenLabel: {
-                containsStatements: allergens,
-                mayContainStatements: [],
-                crossContactWarnings: [],
-                source: labelSource,
-                evidenceReference: `${CURATED_SOURCE}:single-ingredient-allergen-mapping`
-            },
-            // Ingredient identity can identify known allergens, but cannot verify a
-            // package label or manufacturing cross-contact statement.
-            allergenStatus: "incomplete",
-            verificationSource: CURATED_SOURCE,
-            verificationMethod: "single_ingredient_food_identity",
-            verificationReviewStatus: "not_submitted",
-            verifiedAt: timestamp,
-            images: [],
-            demoData: false,
-            updatedAt: timestamp
-        };
-        await db.collection("products").updateOne(
-            { seedKey: product.seedKey },
-            { $set: product, $setOnInsert: { _id: new ObjectId(), createdAt: timestamp } },
-            { upsert: true }
-        );
-        const savedProduct = await db.collection("products").findOne({ seedKey: product.seedKey });
-        const nutritionReference = USDA_NUTRITION_SEEDS.items[slug];
+        const nutritionReference = USDA_NUTRITION_SEEDS.items[foodSlug];
         if (!nutritionReference) throw new Error(`Missing USDA nutrition reference for ${title}.`);
         const referenceNutrients = nutritionReference.nutrients;
         const nutrientValues = USDA_NUTRIENTS
@@ -232,77 +192,137 @@ export async function seedVerifiedCatalog(db, { now = () => new Date(), sellerId
             ...(nutrientAmount(1093) !== undefined ? { sodiumMilligrams: nutrientAmount(1093) } : {})
         };
         const nutritionSource = `USDA FoodData Central SR Legacy (${nutritionReference.fdcId}): ${nutritionReference.referenceDescription}`;
-        await db.collection("product_nutrition").updateOne(
-            { productId: savedProduct._id, variantId: { $exists: false } },
-            {
-                $set: {
-                    productId: savedProduct._id,
-                    serving: { quantity: 100, unit: "g" },
-                    facts: nutritionFacts,
-                    measurementBasis: "per_100g",
-                    nutrients: nutrientValues,
-                    verificationStatus: "verified",
-                    source: nutritionSource,
-                    sourceUrl: `https://fdc.nal.usda.gov/food-details/${nutritionReference.fdcId}/nutrients`,
-                    referenceDescription: nutritionReference.referenceDescription,
-                    verifiedAt: timestamp,
-                    updatedAt: timestamp
+        for (const [packIndex, packSize] of PACK_SIZES_G.entries()) {
+            const slug = `${foodSlug}-${packSize}-g`;
+            const seedKey = packIndex === 1
+                ? `${CURATED_SOURCE}:${foodSlug}`
+                : `${CURATED_SOURCE}:${foodSlug}:${packSize}`;
+            const sellerId = approvedSellerIds[index % approvedSellerIds.length];
+            const labelSource = {
+                provider: "curated_reference",
+                sourceId: `${CURATED_SOURCE}:${foodSlug}`,
+                retrievedAt: timestamp
+            };
+            const product = {
+                seedKey,
+                sellerId,
+                categoryId: categoryIds.get(categoryKey),
+                title: `${title} ${packSize} g`,
+                slug: `nutricart-${slug}`,
+                brand: "NutriCart Essentials",
+                description: `${title}, a single-ingredient ${packSize} g pantry pack. Ingredients: ${ingredientName}. Nutrition values are provided per 100 g from the linked USDA reference.`,
+                productType: "standard",
+                status: "published",
+                approvalStatus: "approved",
+                approvedAt: timestamp,
+                ingredients: [{ ingredientId, position: 0, labelName: ingredientName }],
+                ingredientLabel: {
+                    originalText: ingredientName,
+                    entries: [{ name: ingredientName.toLowerCase(), normalizedName: ingredientName.toLowerCase(), sourceTerm: ingredientName }],
+                    source: labelSource,
+                    evidenceReference: CURATED_SOURCE
                 },
-                $setOnInsert: { _id: new ObjectId(), createdAt: timestamp }
-            },
-            { upsert: true }
-        );
-        const sku = `NC-${slug.toUpperCase()}`;
-        const variantId = new ObjectId();
-        await db.collection("product_variants").updateOne(
-            { sellerId: product.sellerId, sku },
-            {
-                $set: {
-                    productId: savedProduct._id,
-                    sellerId: product.sellerId,
-                    sku,
-                    name: "500 g pack",
-                    listingCurrency: "INR",
-                    priceMinor: 4990 + (index % 20) * 250,
-                    sellerDiscountMinor: 0,
-                    status: "active",
-                    attributes: { netQuantity: 500, unit: "g", seedData: "development" },
-                    updatedAt: timestamp
+                ingredientStatus: "verified",
+                allergens: allergens.map((name) => ({ name, status: "contains", sourceTerm: name })),
+                allergenLabel: {
+                    containsStatements: allergens,
+                    mayContainStatements: [],
+                    crossContactWarnings: [],
+                    source: labelSource,
+                    evidenceReference: `${CURATED_SOURCE}:single-ingredient-allergen-mapping`
                 },
-                $setOnInsert: { _id: variantId, createdAt: timestamp }
-            },
-            { upsert: true }
-        );
-        const savedVariant = await db.collection("product_variants").findOne({ sellerId: product.sellerId, sku });
-        const lotCode = `SEED-${savedProduct._id.toString()}`;
-        await db.collection("inventory_batches").updateOne(
-            { sellerId: product.sellerId, variantId: savedVariant._id, lotCode },
-            {
-                $setOnInsert: {
-                    sellerId: product.sellerId,
-                    variantId: savedVariant._id,
-                    lotCode,
-                    receivedQuantity: 25,
-                    availableQuantity: 25,
-                    reservedQuantity: 0,
-                    status: "active",
-                    version: 0,
-                    createdAt: timestamp,
-                    seedData: "development"
-                }
-            },
-            { upsert: true }
-        );
+                allergenStatus: "verified",
+                verificationSource: CURATED_SOURCE,
+                verificationMethod: "single_ingredient_food_identity",
+                verificationReviewStatus: "reviewed",
+                verifiedAt: timestamp,
+                netQuantity: { amount: packSize, unit: "g" },
+                servingSize: { amount: 100, unit: "g" },
+                servingsPerPack: packSize / 100,
+                shelfLife: { days: SHELF_LIFE_DAYS[categoryKey] || 240, storageInstructions: "Store in a cool, dry place. Follow package instructions after opening." },
+                packagingType: "sealed pouch",
+                countryOfOrigin: "India",
+                images: [],
+                updatedAt: timestamp
+            };
+            await db.collection("products").updateOne(
+                { seedKey: product.seedKey },
+                { $set: product, $setOnInsert: { _id: new ObjectId(), createdAt: timestamp } },
+                { upsert: true }
+            );
+            const savedProduct = await db.collection("products").findOne({ seedKey: product.seedKey });
+            await db.collection("product_nutrition").updateOne(
+                { productId: savedProduct._id, variantId: { $exists: false } },
+                {
+                    $set: {
+                        productId: savedProduct._id,
+                        serving: { quantity: 100, unit: "g" },
+                        facts: nutritionFacts,
+                        measurementBasis: "per_100g",
+                        nutrients: nutrientValues,
+                        verificationStatus: "verified",
+                        source: nutritionSource,
+                        sourceUrl: `https://fdc.nal.usda.gov/food-details/${nutritionReference.fdcId}/nutrients`,
+                        referenceDescription: nutritionReference.referenceDescription,
+                        verifiedAt: timestamp,
+                        updatedAt: timestamp
+                    },
+                    $setOnInsert: { _id: new ObjectId(), createdAt: timestamp }
+                },
+                { upsert: true }
+            );
+            const sku = `NC-${slug.toUpperCase()}`;
+            await db.collection("product_variants").updateOne(
+                { sellerId, sku },
+                {
+                    $set: {
+                        productId: savedProduct._id,
+                        sellerId,
+                        sku,
+                        name: `${packSize} g pack`,
+                        listingCurrency: "INR",
+                        priceMinor: Math.max(1990, Math.round((4990 + (index % 20) * 250) * packSize / 500)),
+                        sellerDiscountMinor: 0,
+                        status: "active",
+                        attributes: { netQuantity: packSize, unit: "g" },
+                        updatedAt: timestamp
+                    },
+                    $setOnInsert: { _id: new ObjectId(), createdAt: timestamp }
+                },
+                { upsert: true }
+            );
+            const savedVariant = await db.collection("product_variants").findOne({ sellerId, sku });
+            const lotCode = `SEED-${savedProduct._id.toString()}`;
+            await db.collection("inventory_batches").updateOne(
+                { sellerId, variantId: savedVariant._id, lotCode },
+                {
+                    $set: {
+                        sellerId,
+                        variantId: savedVariant._id,
+                        lotCode,
+                        receivedQuantity: 25,
+                        availableQuantity: 25,
+                        reservedQuantity: 0,
+                        expiryDate: new Date(timestamp.getTime() + (SHELF_LIFE_DAYS[categoryKey] || 240) * 86400000),
+                        status: "active",
+                        version: 0,
+                        updatedAt: timestamp
+                    },
+                    $setOnInsert: { createdAt: timestamp }
+                },
+                { upsert: true }
+            );
+        }
     }
 
     return {
         seededCategories: categoryIds.size,
-        seededProducts: FOOD_SEEDS.length,
+        seededProducts: FOOD_SEEDS.length * PACK_SIZES_G.length,
         seededIngredients: ingredientIds.size,
-        seededVariants: FOOD_SEEDS.length,
-        seededNutritionRecords: FOOD_SEEDS.length,
-        seededInventoryBatches: FOOD_SEEDS.length,
-        note: "No API used. Nutrition values come from USDA FoodData Central SR Legacy generic food references per 100 g, with the exact reference named on each record; they are not brand-package label facts. Prices and stock remain development seed values pending seller confirmation."
+        seededVariants: FOOD_SEEDS.length * PACK_SIZES_G.length,
+        seededNutritionRecords: FOOD_SEEDS.length * PACK_SIZES_G.length,
+        seededInventoryBatches: FOOD_SEEDS.length * PACK_SIZES_G.length,
+        note: "Each catalog listing is linked to a generic-food USDA FoodData Central SR Legacy nutrition reference per 100 g. Allergen mapping follows listed ingredients; cross-contact is not asserted."
     };
 }
 

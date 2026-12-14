@@ -79,6 +79,7 @@ export function createAIRoutes({ authService, allowedOrigin, aiSettingsService, 
             message: req.body?.message,
             conversationId: req.body?.conversationId || null,
             cartAction: req.body?.cartAction || null,
+            preferenceSubmission: req.body?.preferenceSubmission === true,
             requestId: req.requestId
         });
         return res.status(200).json(result);

@@ -18,16 +18,21 @@ export function createBuyerCheckoutRoutes({ authService, allowedOrigin, checkout
     const router = express.Router();
     const { requireAuth } = createAuthenticationMiddleware(authService);
     const sameOrigin = createSameOriginMiddleware(allowedOrigin);
-    router.use(requireAuth, requirePermission("cart:manage:own"), createCartRateLimit());
-    router.post("/", sameOrigin, csrfProtection, asyncRoute(async (req, res) => {
+    router.use(requireAuth, createCartRateLimit());
+    router.get("/", requirePermission("orders:read:own"), asyncRoute(async (req, res) => {
+        const page = Number(req.query.page || 1);
+        const limit = Number(req.query.limit || 20);
+        return res.status(200).json({ orders: await checkoutService.listCheckouts(req.user.id, { page, limit }) });
+    }));
+    router.post("/", requirePermission("cart:manage:own"), sameOrigin, csrfProtection, asyncRoute(async (req, res) => {
         const result = await checkoutService.completeCheckout(req.user.id, req.body, req.get("Idempotency-Key"));
         return res.status(result.replayed ? 200 : 201).json(result);
     }));
-    router.post("/:orderId/cancel", sameOrigin, csrfProtection, asyncRoute(async (req, res) => {
+    router.post("/:orderId/cancel", requirePermission("orders:cancel:own"), sameOrigin, csrfProtection, asyncRoute(async (req, res) => {
         await checkoutService.cancelCheckout(req.user.id, req.params.orderId);
         return res.status(200).json({ checkout: await checkoutService.getCheckout(req.user.id, req.params.orderId) });
     }));
-    router.get("/:orderId", asyncRoute(async (req, res) => res.status(200).json({ checkout: await checkoutService.getCheckout(req.user.id, req.params.orderId) })));
+    router.get("/:orderId", requirePermission("orders:read:own"), asyncRoute(async (req, res) => res.status(200).json({ checkout: await checkoutService.getCheckout(req.user.id, req.params.orderId) })));
     router.use(checkoutErrorHandler);
     return router;
 }

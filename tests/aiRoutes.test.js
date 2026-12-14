@@ -112,6 +112,16 @@ test("chat route forwards cart actions with the authenticated buyer identity", a
     assert.deepEqual(lastChatRequest.cartAction, cartAction);
 });
 
+test("chat route forwards the contextual preference-submission flag", async () => {
+    const response = await fetch(`${baseUrl}/api/ai/chat`, {
+        method: "POST",
+        headers: { ...headers("buyer", true), "Content-Type": "application/json" },
+        body: JSON.stringify({ message: "Recommend snacks with high protein.", preferenceSubmission: true })
+    });
+    assert.equal(response.status, 200);
+    assert.equal(lastChatRequest.preferenceSubmission, true);
+});
+
 test("conversation endpoints isolate customer data", async () => {
     const createdResponse = await fetch(`${baseUrl}/api/ai/conversations`, {
         method: "POST",

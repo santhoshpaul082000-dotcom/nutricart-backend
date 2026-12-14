@@ -15,6 +15,7 @@ export async function searchDocuments({
     llm,
     embeddings
 }) {
+    console.log("🔥 searchDocuments() EXECUTED:", question);
     // 1. Prompt Injection Protection
     const securityCheck = await promptInjectionProtection(question);
 
@@ -92,6 +93,11 @@ export async function searchDocuments({
     // 9. Build final answer prompt & generate answer
     const prompt = buildAnswerPrompt(context, question);
     const response = await llm.invoke(prompt);
+
+    console.log("RAW GEMINI RESPONSE:", JSON.stringify(response.content, null, 2));
+
+
+I
 
     return {
         ok: true,

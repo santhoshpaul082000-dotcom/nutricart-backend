@@ -91,6 +91,16 @@ export function createAuthRoutes({ getDb, config, allowedOrigin, authService: pr
         return res.set("Cache-Control", "no-store").status(200).json({ nutritionProfile });
     }));
 
+    router.get("/contact-profile", requireAuth, asyncRoute(async (req, res) => {
+        const contactProfile = await authService.getCustomerContactProfile(req.user.id);
+        return res.set("Cache-Control", "no-store").status(200).json({ contactProfile });
+    }));
+
+    router.patch("/contact-profile", sameOrigin, csrfProtection, requireAuth, asyncRoute(async (req, res) => {
+        const contactProfile = await authService.updateCustomerContactProfile(req.user.id, req.body?.contactProfile);
+        return res.set("Cache-Control", "no-store").status(200).json({ contactProfile });
+    }));
+
     router.post("/change-password", sameOrigin, csrfProtection, requireAuth, asyncRoute(async (req, res) => {
         const { currentPassword, newPassword } = req.body || {};
         await authService.changePassword(req.user.id, currentPassword, newPassword);

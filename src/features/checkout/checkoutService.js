@@ -29,11 +29,14 @@ function address(input) {
     if (!/^[A-Z]{2}$/.test(countryCode)) throw new CheckoutError(400, "countryCode must be a two-letter country code.", "INVALID_ADDRESS");
     const phone = text(input.phone, "phone", 5, 30);
     if (!/^[+0-9().\s-]+$/.test(phone)) throw new CheckoutError(400, "phone contains unsupported characters.", "INVALID_ADDRESS");
+    const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
+    if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 320)) throw new CheckoutError(400, "email is invalid.", "INVALID_ADDRESS");
     const coordinates = Number.isFinite(input.latitude) && Number.isFinite(input.longitude)
         && input.latitude >= -90 && input.latitude <= 90 && input.longitude >= -180 && input.longitude <= 180
         ? { latitude: input.latitude, longitude: input.longitude } : {};
     return {
         recipientName: text(input.recipientName, "recipientName", 2, 120),
+        ...(email ? { email } : {}),
         phone,
         addressLines: addressLines.map((line, index) => text(line, `addressLines[${index}]`, 2, 160)),
         locality: text(input.locality, "locality", 1, 100),
@@ -322,6 +325,19 @@ export function createCheckoutService({ getDb, quoteFx, reservationMinutes = 15,
         return serializeOrder(order);
     }
 
+    async function listCheckouts(buyerIdValue, { page = 1, limit = 20 } = {}) {
+        const buyerId = id(buyerIdValue, "buyerId");
+        if (!Number.isInteger(page) || page < 1 || page > 100_000) throw new CheckoutError(400, "page is invalid.", "INVALID_PAGINATION");
+        if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new CheckoutError(400, "limit must be from 1 to 100.", "INVALID_PAGINATION");
+        const db = await getDbOrFail();
+        const query = db.collection("orders").find({ buyerId });
+        const [orders, total] = await Promise.all([
+            query.sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).toArray(),
+            db.collection("orders").countDocuments({ buyerId })
+        ]);
+        return { items: orders.map(serializeOrder), page, limit, total, hasMore: page * limit < total };
+    }
+
     async function expireDueReservations(limit = 100) {
         if (!Number.isInteger(limit) || limit < 1 || limit > 500) throw new TypeError("limit must be 1-500");
         const db = await getDbOrFail();
@@ -335,5 +351,5 @@ export function createCheckoutService({ getDb, quoteFx, reservationMinutes = 15,
         return { expired };
     }
 
-    return { completeCheckout, cancelCheckout, getCheckout, expireDueReservations };
+    return { completeCheckout, cancelCheckout, getCheckout, listCheckouts, expireDueReservations };
 }

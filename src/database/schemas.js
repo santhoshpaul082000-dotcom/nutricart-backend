@@ -41,6 +41,19 @@ export const MARKETPLACE_COLLECTION_SCHEMAS = {
         authVersion: { bsonType: ["int", "long"], minimum: 0 },
         status: { enum: ["active", "pending_verification", "suspended", "closed"] },
         displayName: string(),
+        contactProfile: {
+            bsonType: "object",
+            properties: {
+                phone: string({ maxLength: 30 }),
+                updatedAt: date,
+                addresses: { bsonType: "array", maxItems: 10, items: { bsonType: "object", required: ["id", "recipientName", "phone", "addressLines", "locality", "countryCode"], properties: {
+                    id: string({ minLength: 1, maxLength: 100 }), label: string({ maxLength: 60 }), recipientName: string({ minLength: 2, maxLength: 120 }),
+                    phone: string({ minLength: 5, maxLength: 30 }), addressLines: { bsonType: "array", minItems: 1, maxItems: 3, items: string({ minLength: 2, maxLength: 160 }) },
+                    locality: string({ minLength: 1, maxLength: 100 }), region: string({ maxLength: 100 }), postalCode: string({ maxLength: 32 }), countryCode: string({ pattern: "^[A-Z]{2}$" }),
+                    latitude: { bsonType: "double", minimum: -90, maximum: 90 }, longitude: { bsonType: "double", minimum: -180, maximum: 180 }
+                } } }
+            }
+        },
         nutritionProfile: {
             bsonType: "object",
             required: ["nutritionGoals", "allergies", "avoidedIngredients", "foodTypePreferences", "texturePreferences", "tastePreferences", "profileCompleted", "updatedAt"],

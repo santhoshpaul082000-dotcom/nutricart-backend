@@ -13,12 +13,17 @@ export function errorHandler(error, req, res, next) {
             : "Internal Server Error";
 
     if (status === 500) {
+        const diagnostic = process.env.NODE_ENV === "production" ? {} : {
+            errorMessage: error?.message,
+            errorStack: error?.stack
+        };
         console.error(JSON.stringify({
             level: "error",
             message: "Unhandled request error",
             errorName: error?.name,
             errorCode: error?.code,
-            requestId: req.requestId
+            requestId: req.requestId,
+            ...diagnostic
         }));
     }
 

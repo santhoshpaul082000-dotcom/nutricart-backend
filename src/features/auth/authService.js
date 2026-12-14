@@ -1,4 +1,5 @@
 import argon2 from "argon2";
+import { randomUUID } from "node:crypto";
 import { ObjectId } from "mongodb";
 import { hashToken, newOpaqueToken, signAccessToken, verifyAccessToken } from "./authTokens.js";
 
@@ -215,6 +216,91 @@ export function createAuthService({ getDb, config, now = () => new Date() }) {
         return nutritionProfile;
     }
 
+    function contactText(value, field, minimum, maximum) {
+        if (typeof value !== "string" || value.trim().length < minimum || value.trim().length > maximum) {
+            throw new AuthError(400, `${field} is invalid.`, "INVALID_CONTACT_PROFILE");
+        }
+        return value.trim();
+    }
+
+    function validateContactAddress(input) {
+        if (!input || typeof input !== "object" || Array.isArray(input)) throw new AuthError(400, "Address details are invalid.", "INVALID_CONTACT_PROFILE");
+        if (!Array.isArray(input.addressLines) || input.addressLines.length < 1 || input.addressLines.length > 3) throw new AuthError(400, "Address must contain one to three lines.", "INVALID_CONTACT_PROFILE");
+        const phone = contactText(input.phone, "phone", 5, 30);
+        if (!/^[+0-9().\s-]+$/.test(phone)) throw new AuthError(400, "Phone number is invalid.", "INVALID_CONTACT_PROFILE");
+        const countryCode = contactText(input.countryCode, "countryCode", 2, 2).toUpperCase();
+        if (!/^[A-Z]{2}$/.test(countryCode)) throw new AuthError(400, "Country code must contain two letters.", "INVALID_CONTACT_PROFILE");
+        const latitude = input.latitude;
+        const longitude = input.longitude;
+        const coordinates = Number.isFinite(latitude) && latitude >= -90 && latitude <= 90
+            && Number.isFinite(longitude) && longitude >= -180 && longitude <= 180 ? { latitude, longitude } : {};
+        return {
+            recipientName: contactText(input.recipientName, "recipientName", 2, 120),
+            phone,
+            addressLines: input.addressLines.map((line) => contactText(line, "addressLine", 2, 160)),
+            locality: contactText(input.locality, "locality", 1, 100),
+            region: typeof input.region === "string" ? input.region.trim().slice(0, 100) : "",
+            postalCode: typeof input.postalCode === "string" ? input.postalCode.trim().slice(0, 32) : "",
+            countryCode,
+            ...coordinates
+        };
+    }
+
+    async function getCustomerContactProfile(userId) {
+        if (!ObjectId.isValid(userId)) throw new AuthError(400, "Customer ID is invalid.", "INVALID_INPUT");
+        const user = await (await db()).collection("users").findOne({ _id: new ObjectId(userId), status: "active", roles: "BUYER" }, {
+            projection: { displayName: 1, emailNormalized: 1, contactProfile: 1 }
+        });
+        if (!user) throw new AuthError(404, "Customer profile was not found.", "PROFILE_NOT_FOUND");
+        return {
+            displayName: user.displayName || "",
+            email: user.emailNormalized,
+            phone: user.contactProfile?.phone || "",
+            addresses: Array.isArray(user.contactProfile?.addresses) ? user.contactProfile.addresses : []
+        };
+    }
+
+    async function updateCustomerContactProfile(userId, input) {
+        if (!ObjectId.isValid(userId)) throw new AuthError(400, "Customer ID is invalid.", "INVALID_INPUT");
+        if (!input || typeof input !== "object" || Array.isArray(input)) throw new AuthError(400, "Contact profile is invalid.", "INVALID_CONTACT_PROFILE");
+        const allowed = new Set(["displayName", "phone", "address", "addressId"]);
+        const unknown = Object.keys(input).find((key) => !allowed.has(key));
+        if (unknown) throw new AuthError(400, `contactProfile.${unknown} is not supported.`, "INVALID_CONTACT_PROFILE");
+        const database = await db();
+        const users = database.collection("users");
+        const id = new ObjectId(userId);
+        const user = await users.findOne({ _id: id, status: "active", roles: "BUYER" }, { projection: { displayName: 1, emailNormalized: 1, contactProfile: 1 } });
+        if (!user) throw new AuthError(404, "Customer profile was not found.", "PROFILE_NOT_FOUND");
+        const current = user.contactProfile || {};
+        const updated = { ...current, addresses: Array.isArray(current.addresses) ? [...current.addresses] : [], updatedAt: now() };
+        const changes = {};
+        if (input.displayName !== undefined) changes.displayName = contactText(input.displayName, "displayName", 1, 100);
+        if (input.phone !== undefined && input.phone !== "") {
+            const phone = contactText(input.phone, "phone", 5, 30);
+            if (!/^[+0-9().\s-]+$/.test(phone)) throw new AuthError(400, "Phone number is invalid.", "INVALID_CONTACT_PROFILE");
+            updated.phone = phone;
+        }
+        if (input.address !== undefined) {
+            const address = validateContactAddress(input.address);
+            if (input.addressId !== undefined && (typeof input.addressId !== "string" || !updated.addresses.some((entry) => entry.id === input.addressId))) {
+                throw new AuthError(404, "Saved address was not found.", "ADDRESS_NOT_FOUND");
+            }
+            address.id = input.addressId || randomUUID();
+            address.label = typeof input.address.label === "string" && input.address.label.trim()
+                ? input.address.label.trim().slice(0, 60) : address.locality;
+            const index = updated.addresses.findIndex((entry) => entry.id === address.id);
+            if (index < 0 && updated.addresses.length >= 10) throw new AuthError(400, "You can save up to 10 addresses.", "ADDRESS_LIMIT_REACHED");
+            if (index < 0) updated.addresses.push(address);
+            else updated.addresses[index] = address;
+            updated.phone = address.phone;
+        }
+        changes.contactProfile = updated;
+        changes.updatedAt = now();
+        if (input.displayName !== undefined) changes.displayName = contactText(input.displayName, "displayName", 1, 100);
+        await users.updateOne({ _id: id, status: "active", roles: "BUYER" }, { $set: changes });
+        return { displayName: changes.displayName || user.displayName || "", email: user.emailNormalized, phone: updated.phone || "", addresses: updated.addresses };
+    }
+
     async function createSession(database, user, userAgent = "") {
         const sessions = database.collection("sessions");
         const users = database.collection("users");
@@ -421,6 +507,8 @@ export function createAuthService({ getDb, config, now = () => new Date() }) {
         logoutAll,
         changePassword,
         getCustomerNutritionProfile,
-        updateCustomerNutritionProfile
+        updateCustomerNutritionProfile,
+        getCustomerContactProfile,
+        updateCustomerContactProfile
     };
 }
